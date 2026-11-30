@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중3 영단어 과일 수확 챌린지</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-kr: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-kr);
+      background:
+        radial-gradient(circle at 6% 8%, rgba(251, 191, 36, 0.16), transparent 34%),
+        radial-gradient(circle at 94% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(5px); }
+      75% { opacity: 1; transform: scale(1.02) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-shake {
+      animation: shakeWrong 0.3s ease-in-out;
+    }
+
+    .choice-btn {
+      transition: transform 0.1s ease, border-color 0.1s ease, background-color 0.1s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-950">
+  <!-- 상단 네비게이션 바 -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/95 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-base shadow-2xs">
+          🍓
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-black tracking-tight text-slate-900">
+              중3 영단어 과일 수확 챌린지
+            </h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+              1,200단어 · 20세트
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden md:block">
+            세트당 하20·중20·상20 균등 구성 · 0오답 완주 시 황금 과일 &amp; 퍼펙트 보너스
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button
+          id="btn-sound"
+          type="button"
+          onclick="toggleSound()"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden md:inline ml-1">소리 ON</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openWordbook()"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition cursor-pointer"
+        >
+          📘 단어장
+        </button>
+
+        <button
+          type="button"
+          onclick="openExportModal()"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer"
+        >
+          📤 내보내기
+        </button>
+
+        <button
+          type="button"
+          onclick="goToSetup()"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+        >
+          🏠 설정
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 비차단 알림 배너 -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-2">
+    <div id="notice-banner" class="hidden rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-bold border items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span id="notice-icon">✨</span>
+        <span id="notice-text"></span>
+      </div>
+      <button type="button" onclick="hideNotice()" class="px-2 py-0.5 rounded-lg text-xs opacity-70 hover:opacity-100 cursor-pointer">
+        닫기
+      </button>
+    </div>
+  </div>
+
+  <!-- 메인 2열 레이아웃: 왼쪽 고정 세트 패널 + 오른쪽 메인 영역 -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+    <!-- ==================== 왼쪽 고정 세트 패널 ==================== -->
+    <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-14 bg-white rounded-3xl border border-slate-200 shadow-2xs p-3.5 space-y-3">
+      <!-- 현재 세트 & 현재 점수 상시 강조 -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="rounded-2xl bg-indigo-600 text-white p-2.5">
+          <div class="text-[10px] font-bold text-indigo-100">현재 세트</div>
+          <div id="side-current-set" class="text-lg sm:text-xl font-black tracking-tight mt-0.5">세트 #1</div>
+          <div id="side-set-mistake-status" class="text-[10px] font-bold text-indigo-100 mt-0.5">세트 오답: 0회 ✨</div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-600 text-white p-2.5">
+          <div class="text-[10px] font-bold text-emerald-100">현재 점수</div>
+          <div id="side-current-score" class="text-lg sm:text-xl font-black tracking-tight mt-0.5">0점</div>
+          <div id="side-current-tier" class="text-[10px] font-extrabold text-emerald-50 mt-0.5">🌱 씨앗</div>
+        </div>
+      </div>
+
+      <!-- 라운드 중간에도 즉시 전환 가능한 '다음 세트 ▶' 버튼 -->
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          onclick="jumpToNextSetImmediate()"
+          class="flex-1 py-2 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black transition flex items-center justify-center gap-1 cursor-pointer"
+        >
+          <span>다음 세트</span>
+          <span>▶</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="jumpToRandomSetImmediate()"
+          class="py-2 px-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition cursor-pointer"
+          title="랜덤 세트 즉시 시작"
+        >
+          🎲
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleMobileSetGrid()"
+          class="lg:hidden py-2 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition cursor-pointer"
+        >
+          <span id="mobile-set-toggle-label">접기</span>
+        </button>
+      </div>
+
+      <!-- 완주 현황 & 세트 1~20 선택 버튼 -->
+      <div id="side-set-selector-wrap" class="space-y-1.5">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-extrabold text-slate-800">세트 1~20 바로 전환</span>
+          <span id="side-done-count" class="font-extrabold text-emerald-700">완주 0/20 · 퍼펙트 0</span>
+        </div>
+        <div id="side-set-grid" class="grid grid-cols-5 gap-1"></div>
+      </div>
+
+      <!-- 수확 바구니 요약 (일반 과일 + 황금 과일/왕관) -->
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <span class="font-extrabold text-slate-800">🧺 과일 바구니</span>
+          <span id="side-fruit-count" class="font-extrabold text-amber-800">0개 · 황금 0</span>
+        </div>
+        <div id="side-basket-preview" class="min-h-[34px] max-h-[64px] overflow-y-auto rounded-xl bg-amber-50/80 border border-amber-200/80 px-2 py-1 flex flex-wrap items-center gap-1 text-base">
+          <span class="text-[11px] text-slate-400">30점마다 과일 · 0오답 완주 시 황금 보상!</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== 오른쪽 메인 영역 ==================== -->
+    <main class="lg:col-span-8 xl:col-span-9 space-y-3">
+      <!-- 1. 시작 설정 화면 -->
+      <section id="view-setup" class="bg-white rounded-3xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 mb-1">
+              중학교 3학년 · 10문제 라운드 완주 &amp; 퍼펙트 수확
+            </span>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+              과일을 고르고 퀴즈를 시작하세요!
+            </h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              10문제를 0오답으로 완주하면 <strong class="text-amber-700">황금 과일 +50점</strong>, 한 세트에서 0오답을 유지하며 완주하면 <strong class="text-amber-800">왕관 트로피 +80점</strong> 보상을 받아요!
+            </p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 shrink-0">
+            <div class="text-[10px] font-extrabold text-amber-900/75">선택 과일 (1~3개)</div>
+            <div id="setup-fruit-badges" class="flex items-center gap-1 mt-0.5 text-lg min-h-[26px]"></div>
+          </div>
+        </div>
+
+        <!-- 과일 선택 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">① 수확할 과일 선택 (기본: 딸기·바나나·사과)</h3>
+            <span id="setup-fruit-text" class="text-xs font-bold text-emerald-700">3개 선택됨</span>
+          </div>
+          <div id="setup-fruit-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+        </div>
+
+        <!-- 출제 방식 & 시작 버튼 -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2.5 border-t border-slate-100 items-end">
+          <div class="md:col-span-7">
+            <label for="mode-select" class="block text-xs font-extrabold text-slate-800 mb-1">
+              ② 문제 출제 방식
+            </label>
+            <select
+              id="mode-select"
+              onchange="handleModeChange()"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              <option value="tier-auto" selected>티어 자동 연동 (씨앗→새싹→열매→마스터 난이도·철자 점진 상향)</option>
+              <option value="en-to-ko">영 → 한 4지선다 모드</option>
+              <option value="ko-to-en-mcq">한 → 영 4지선다 모드</option>
+              <option value="ko-to-en-spell">한 → 영 철자 입력(스펠링) 모드 (~3배 넉넉한 시간)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-5">
+            <button
+              type="button"
+              onclick="startRound(false)"
+              class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-2xs transition cursor-pointer"
+            >
+              10문제 라운드 시작 🚀
+            </button>
+          </div>
+        </div>
+
+        <!-- 티어 4단계 & 0오답 보상 요약 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <div class="rounded-2xl bg-lime-50/70 border border-lime-200 p-2">
+            <div class="text-xs font-black text-lime-950">🌱 씨앗 (0점+)</div>
+            <div class="text-[10px] text-lime-900/80">하 위주 · 영→한 중심</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-2">
+            <div class="text-xs font-black text-emerald-950">🌿 새싹 (120점+)</div>
+            <div class="text-[10px] text-emerald-900/80">하/중 혼합 · 양방향</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-2">
+            <div class="text-xs font-black text-amber-950">🍎 열매 (280점+)</div>
+            <div class="text-[10px] text-amber-900/80">중/상 비중↑ · 철자 증가</div>
+          </div>
+          <div class="rounded-2xl bg-purple-50/70 border border-purple-200 p-2">
+            <div class="text-xs font-black text-purple-950">👑 마스터 (500점+)</div>
+            <div class="text-[10px] text-purple-900/80">상/중/하 · 오답 재도전</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 게임 플레이 화면 (스크롤 없이 한 화면에 들어오도록 컴팩트 구성) -->
+      <section id="view-game" class="hidden bg-white rounded-3xl border border-slate-200 shadow-2xs p-3.5 sm:p-4 space-y-2.5">
+        <!-- 상단 상태 바: 세트·점수·티어·콤보·무오답 상태·진행도 -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-slate-100">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="game-set-pill" class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white">
+              세트 #1
+            </span>
+            <span id="game-score-pill" class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-100 text-emerald-900 border border-emerald-200">
+              0점
+            </span>
+            <span id="game-tier-pill" class="px-2 py-0.5 rounded-xl text-xs font-extrabold bg-lime-100 text-lime-900 border border-lime-200">
+              🌱 씨앗
+            </span>
+            <span id="game-streak-pill" class="px-2 py-0.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900">
+              🔥 0콤보
+            </span>
+            <span id="game-nomiss-pill" class="px-2 py-0.5 rounded-xl text-[11px] font-extrabold bg-yellow-100 text-yellow-950 border border-yellow-300">
+              ✨ 0오답 유지중
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span id="game-progress-text" class="text-xs font-black text-slate-700">
+              1 / 10
+            </span>
+            <button
+              id="btn-hint"
+              type="button"
+              onclick="showHint()"
+              class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 transition cursor-pointer disabled:opacity-40"
+            >
+              💡 힌트
+            </button>
+            <span id="game-timer-pill" class="px-2 py-1 rounded-xl text-xs font-black bg-slate-900 text-white">
+              ⏱️ 26s
+            </span>
+          </div>
+        </div>
+
+        <!-- 라운드 진행 바 + 타이머 바 -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="game-progress-bar" class="h-full bg-indigo-500 transition-all duration-200" style="width: 10%"></div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="game-timer-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- 문제 출제 출처 & 난이도/방식 배지 -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="q-source-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">
+              📚 세트 #1 문제
+            </span>
+            <span id="q-mode-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-800">
+              영 → 한 4지선다
+            </span>
+            <span id="q-diff-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-lime-100 text-lime-900">
+              하 (기초)
+            </span>
+          </div>
+          <span id="q-fruit-next-text" class="text-[11px] font-bold text-emerald-700">
+            다음 과일까지 30점 · 수확 0개
+          </span>
+        </div>
+
+        <!-- 문제 카드 본문 -->
+        <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 px-3.5 py-3 text-center space-y-1">
+          <p id="q-prompt-guide" class="text-[11px] font-bold text-slate-500">
+            영어 단어에 알맞은 우리말 뜻을 고르세요.
+          </p>
+          <div id="q-prompt-main" class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight break-words leading-tight">
+            neighbor
+          </div>
+          <div id="q-hint-box" class="hidden mt-1.5 max-w-lg mx-auto rounded-xl bg-amber-100/90 border border-amber-300 px-3 py-1.5 text-xs font-bold text-amber-950"></div>
+        </div>
+
+        <!-- 4지선다 보기 그리드 -->
+        <div id="q-mcq-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+        <!-- 한→영 철자 입력 영역 -->
+        <div id="q-spell-box" class="hidden max-w-xl mx-auto space-y-1.5">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="spell-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="영어 철자 입력 (대소문자·앞뒤 공백 자동 무시)"
+              class="flex-1 rounded-2xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none px-3.5 py-2 text-sm font-extrabold text-slate-900"
+            />
+            <button
+              id="btn-spell-submit"
+              type="button"
+              onclick="submitSpellAnswer()"
+              class="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm transition cursor-pointer"
+            >
+              제출하기
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 text-center">
+            철자 입력 시간은 기존 대비 약 3배 넉넉합니다. (Enter 제출 · 답 확인 후 Enter/Space로 다음 문제)
+          </p>
+        </div>
+
+        <!-- 정오답 피드백 바 + 스크롤 없이 바로 누르는 '다음 문제' 버튼 -->
+        <div id="q-feedback" class="hidden rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-2.5">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="fb-title" class="text-xs sm:text-sm font-black"></span>
+              <span id="fb-meaning" class="text-xs font-extrabold text-slate-800 truncate"></span>
+            </div>
+            <div id="fb-sub" class="text-[11px] font-semibold text-slate-600 truncate"></div>
+          </div>
+          <button
+            id="btn-next-q"
+            type="button"
+            onclick="nextQuestion()"
+            class="shrink-0 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black transition cursor-pointer shadow-2xs"
+          >
+            다음 문제 ▶
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. 수확 정산 & 단어 성적표 화면 -->
+      <section id="view-report" class="hidden bg-white rounded-3xl border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 mb-1">
+              10문제 라운드 완료 · 수확 정산 &amp; 단어 성적표
+            </span>
+            <h2 id="rep-title" class="text-lg sm:text-xl font-black text-slate-900">
+              라운드 완주! 수확 결과를 확인하세요 🎉
+            </h2>
+          </div>
+          <div id="rep-tier-badge" class="px-3 py-1.5 rounded-2xl border font-black text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- 무오답(0오답) 퍼펙트 보상 하이라이트 배너 -->
+        <div id="rep-perfect-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-100 to-amber-100 border-2 border-amber-400 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-pop">
+          <div class="space-y-0.5">
+            <div id="rep-perfect-title" class="text-sm sm:text-base font-black text-amber-950">
+              🌟 퍼펙트 수확 달성! (10문제 0오답)
+            </div>
+            <div id="rep-perfect-desc" class="text-xs font-bold text-amber-900">
+              한 번도 틀리지 않고 완주해 황금 과일과 퍼펙트 보너스 점수를 수확했습니다!
+            </div>
+          </div>
+          <span id="rep-perfect-reward-pill" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-900 text-amber-100 text-xs font-black">
+            🏅 황금 보상 지급됨
+          </span>
+        </div>
+
+        <!-- 4대 요약 카드 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5">
+            <div class="text-[11px] font-bold text-slate-500">누적 점수</div>
+            <div id="rep-score" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">0점</div>
+          </div>
+          <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-2.5">
+            <div class="text-[11px] font-bold text-indigo-700">라운드 정답률</div>
+            <div id="rep-accuracy" class="text-lg sm:text-xl font-black text-indigo-950 mt-0.5">0%</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-2.5">
+            <div class="text-[11px] font-bold text-amber-800">총 수확 과일</div>
+            <div id="rep-fruits" class="text-lg sm:text-xl font-black text-amber-950 mt-0.5">0개</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-2.5">
+            <div class="text-[11px] font-bold text-emerald-800">이번 라운드 획득</div>
+            <div id="rep-gain" class="text-lg sm:text-xl font-black text-emerald-950 mt-0.5">+0점</div>
+          </div>
+        </div>
+
+        <!-- 수확 과일 바구니 -->
+        <div class="rounded-2xl bg-amber-50/60 border border-amber-200/80 p-3">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-extrabold text-amber-950">🧺 나의 수확 과일 바구니 (일반 과일 + 황금 과일/왕관)</span>
+            <span id="rep-harvest-gain" class="font-extrabold text-emerald-700"></span>
+          </div>
+          <div id="rep-basket-list" class="flex flex-wrap gap-1.5 text-xl min-h-[30px] items-center"></div>
+        </div>
+
+        <!-- 맞힌 단어 / 틀린 단어 목록 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-xs sm:text-sm font-black text-emerald-950">✅ 맞힌 단어</h3>
+              <span id="rep-correct-count" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-950">0개</span>
+            </div>
+            <ul id="rep-correct-list" class="space-y-1 max-h-40 overflow-y-auto text-xs"></ul>
+          </div>
+
+          <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-xs sm:text-sm font-black text-rose-950">❌ 틀린 단어</h3>
+              <span id="rep-wrong-count" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-950">0개</span>
+            </div>
+            <ul id="rep-wrong-list" class="space-y-1 max-h-40 overflow-y-auto text-xs"></ul>
+          </div>
+        </div>
+
+        <!-- 라운드 후 선택 버튼 -->
+        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-retry-wrong"
+              type="button"
+              onclick="startRound(true)"
+              class="px-3.5 py-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              🔁 틀린 단어만 집중 재도전
+            </button>
+
+            <button
+              type="button"
+              onclick="startRound(false)"
+              class="px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black transition cursor-pointer"
+            >
+              다음 라운드 ▶
+            </button>
+
+            <button
+              type="button"
+              onclick="jumpToNextSetImmediate()"
+              class="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black transition cursor-pointer"
+            >
+              다음 세트로 이동 ▶
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="restartFromZero()"
+            class="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black transition cursor-pointer"
+          >
+            처음부터
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 단어장 모달 ==================== -->
+  <div id="modal-wordbook" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-pop">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">
+            📘 단어장 (<span id="wb-set-label" class="text-indigo-600">세트 #1</span>)
+          </h3>
+          <p class="text-xs text-slate-500">
+            하/중/상 필터, 현재 세트에 새 단어 추가, 현재 세트 기본값 초기화(브라우저 자동 저장)
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="closeWordbook()"
+          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <form onsubmit="addWordToCurrentSet(event)" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-900">➕ 현재 세트에 새 단어 추가</span>
+            <button
+              type="button"
+              onclick="resetCurrentSetToDefault()"
+              class="px-3 py-1 rounded-xl text-xs font-extrabold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+            >
+              현재 세트 기본값 초기화
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input
+              id="wb-input-en"
+              type="text"
+              placeholder="영어 단어 (예: persevere)"
+              class="sm:col-span-3 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <input
+              id="wb-input-ko"
+              type="text"
+              placeholder="우리말 뜻 (예: 인내하다, 끈기 있게 나아가다)"
+              class="sm:col-span-5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <select
+              id="wb-input-diff"
+              class="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="low">하</option>
+              <option value="mid" selected>중</option>
+              <option value="high">상</option>
+            </select>
+            <button
+              type="submit"
+              class="sm:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black py-2 transition cursor-pointer"
+            >
+              추가
+            </button>
+          </div>
+          <p id="wb-msg" class="text-xs font-bold text-emerald-700 min-h-[16px]"></p>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="wb-filter-all" type="button" onclick="setWbFilter('all')" class="px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">전체</button>
+            <button id="wb-filter-low" type="button" onclick="setWbFilter('low')" class="px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">하</button>
+            <button id="wb-filter-mid" type="button" onclick="setWbFilter('mid')" class="px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">중</button>
+            <button id="wb-filter-high" type="button" onclick="setWbFilter('high')" class="px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">상</button>
+          </div>
+          <span id="wb-count-label" class="text-xs font-bold text-slate-500">0단어</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="max-h-64 overflow-y-auto overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3 font-extrabold text-slate-700">난이도</th>
+                  <th class="py-2 px-3 font-extrabold text-slate-700">영어 단어</th>
+                  <th class="py-2 px-3 font-extrabold text-slate-700">우리말 뜻</th>
+                  <th class="py-2 px-3 font-extrabold text-slate-700 text-right">삭제</th>
+                </tr>
+              </thead>
+              <tbody id="wb-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button
+          type="button"
+          onclick="closeWordbook()"
+          class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black cursor-pointer"
+        >
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 결과 내보내기 모달 ==================== -->
+  <div id="modal-export" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-pop">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">📤 학습 결과 내보내기</h3>
+          <p class="text-xs text-slate-500">점수·티어·수확 과일·퍼펙트(0오답) 달성 기록·단어 성적표를 복사하거나 저장하세요.</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeExportModal()"
+          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="copyExportText()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black transition cursor-pointer"
+          >
+            📋 텍스트 복사하기
+          </button>
+          <button
+            type="button"
+            onclick="downloadExportFile()"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black transition cursor-pointer"
+          >
+            💾 텍스트 파일(.txt) 저장
+          </button>
+          <span id="export-status" class="text-xs font-extrabold text-emerald-700"></span>
+        </div>
+
+        <textarea
+          id="export-textarea"
+          readonly
+          rows="14"
+          class="w-full rounded-2xl border border-slate-300 bg-slate-50 p-3.5 text-xs font-mono text-slate-800 focus:outline-none"
+        ></textarea>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button
+          type="button"
+          onclick="closeExportModal()"
+          class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black cursor-pointer"
+        >
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 기본 상수, 티어 및 퍼펙트(0오답) 보상 상수
+    // =========================================================================
+    const FRUIT_CHOICES = [
+      { id: 'strawberry', name: '딸기', emoji: '🍓' },
+      { id: 'banana', name: '바나나', emoji: '🍌' },
+      { id: 'apple', name: '사과', emoji: '🍎' },
+      { id: 'grape', name: '포도', emoji: '🍇' },
+      { id: 'watermelon', name: '수박', emoji: '🍉' },
+      { id: 'peach', name: '복숭아', emoji: '🍑' }
+    ];
+
+    const TIERS = [
+      {
+        id: 'seed',
+        name: '씨앗',
+        icon: '🌱',
+        min: 0,
+        max: 119,
+        basePoints: 15,
+        mcqSeconds: 26,
+        spellSeconds: 78,
+        badgeClass: 'bg-lime-100 text-lime-900 border-lime-300'
+      },
+      {
+        id: 'sprout',
+        name: '새싹',
+        icon: '🌿',
+        min: 120,
+        max: 279,
+        basePoints: 20,
+        mcqSeconds: 22,
+        spellSeconds: 66,
+        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300'
+      },
+      {
+        id: 'fruit',
+        name: '열매',
+        icon: '🍎',
+        min: 280,
+        max: 499,
+        basePoints: 25,
+        mcqSeconds: 19,
+        spellSeconds: 57,
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300'
+      },
+      {
+        id: 'master',
+        name: '마스터',
+        icon: '👑',
+        min: 500,
+        max: Infinity,
+        basePoints: 30,
+        mcqSeconds: 16,
+        spellSeconds: 48,
+        badgeClass: 'bg-purple-100 text-purple-900 border-purple-300'
+      }
+    ];
+
+    const ROUND_SIZE = 10;
+    const POINTS_PER_FRUIT = 30;
+    const PERFECT_ROUND_BONUS = 50; // 10문제 0오답 완주 보너스 점수
+    const PERFECT_SET_BONUS = 80;   // 세트 0오답 유지 완주 추가 보너스 점수
+    const SET_COUNT = 20;
+    const PER_DIFF_COUNT = 20;      // 세트당 하20 + 중20 + 상20 = 60단어 (총 1,200단어)
+    const STORAGE_KEY_SETS = 'm3_fruit_vocab_sets_v3';
+    const STORAGE_KEY_DONE = 'm3_fruit_vocab_done_v3';
+    const STORAGE_KEY_PERFECT_SETS = 'm3_fruit_vocab_perfect_sets_v3';
+
+    // =========================================================================
+    // 중학교 필수 어휘 1,200개 (하 400 · 중 400 · 상 400) 구축
+    // =========================================================================
+    const RAW_LOW = [
+      ['neighbor', '이웃, 이웃 사람'], ['decide', '결정하다'], ['practice', '연습하다, 연습'],
+      ['habit', '습관'], ['protect', '보호하다'], ['invite', '초대하다'],
+      ['borrow', '빌리다'], ['spend', '쓰다, 보내다'], ['promise', '약속, 약속하다'],
+      ['healthy', '건강한'], ['listen', '듣다'], ['answer', '대답하다, 대답'],
+      ['travel', '여행하다, 여행'], ['remember', '기억하다'], ['forget', '잊어버리다'],
+      ['arrive', '도착하다'], ['leave', '떠나다, 남기다'], ['carry', '나르다'],
+      ['choose', '선택하다'], ['build', '짓다, 세우다'], ['share', '공유하다, 나누다'],
+      ['visit', '방문하다'], ['clean', '깨끗한, 청소하다'], ['kind', '친절한, 종류'],
+      ['busy', '바쁜'], ['early', '일찍, 이른'], ['late', '늦은, 늦게'],
+      ['heavy', '무거운'], ['light', '가벼운, 빛'], ['strong', '강한, 튼튼한'],
+      ['weak', '약한'], ['afraid', '두려워하는'], ['angry', '화난'],
+      ['excited', '신난, 흥분한'], ['worried', '걱정하는'], ['tired', '피곤한'],
+      ['famous', '유명한'], ['special', '특별한'], ['useful', '유용한'],
+      ['careful', '조심스러운'], ['friendly', '친근한'], ['polite', '공손한'],
+      ['honest', '정직한'], ['brave', '용감한'], ['quiet', '조용한'],
+      ['noisy', '시끄러운'], ['dirty', '더러운'], ['open', '열린, 열다'],
+      ['close', '닫다, 가까운'], ['start', '시작하다'], ['finish', '끝내다, 마치다'],
+      ['happen', '일어나다, 발생하다'], ['change', '변하다, 변화'], ['bring', '가져오다'],
+      ['take', '데려가다, 잡다'], ['give', '주다'], ['find', '찾다, 발견하다'],
+      ['keep', '유지하다, 지키다'], ['stay', '머무르다'], ['walk', '걷다, 산책'],
+      ['run', '달리다'], ['jump', '뛰다'], ['fly', '날다'],
+      ['swim', '수영하다'], ['sing', '노래하다'], ['dance', '춤추다'],
+      ['draw', '그리다'], ['write', '쓰다, 적다'], ['read', '읽다'],
+      ['speak', '말하다'], ['talk', '이야기하다'], ['ask', '묻다, 요청하다'],
+      ['help', '돕다, 도움'], ['need', '필요로 하다'], ['want', '원하다'],
+      ['hope', '희망하다, 희망'], ['wish', '바라다, 소원'], ['smile', '미소 짓다'],
+      ['laugh', '웃다'], ['cry', '울다'], ['sleep', '자다, 잠'],
+      ['wake', '깨다, 깨우다'], ['eat', '먹다'], ['drink', '마시다'],
+      ['cook', '요리하다, 요리사'], ['wash', '씻다'], ['wear', '입다, 착용하다'],
+      ['buy', '사다'], ['sell', '팔다'], ['pay', '지불하다'],
+      ['cost', '비용이 들다'], ['win', '이기다, 승리'], ['lose', '지다, 잃어버리다'],
+      ['try', '노력하다, 시도하다'], ['use', '사용하다'], ['make', '만들다'],
+      ['do', '하다'], ['go', '가다'], ['come', '오다'],
+      ['see', '보다'], ['look', '보다, ~처럼 보이다'], ['watch', '지켜보다, 시계'],
+      ['hear', '듣다'], ['feel', '느끼다'], ['think', '생각하다'],
+      ['know', '알다'], ['learn', '배우다, 알게 되다'], ['teach', '가르치다'],
+      ['study', '공부하다, 연구'], ['work', '일하다, 작품'], ['play', '놀다, 연주하다'],
+      ['live', '살다, 살아있는'], ['grow', '자라다, 키우다'], ['meet', '만나다'],
+      ['call', '부르다, 전화하다'], ['send', '보내다'], ['receive', '받다'],
+      ['shut', '닫다'], ['push', '밀다'], ['pull', '당기다'],
+      ['throw', '던지다'], ['catch', '잡다, 따라잡다'], ['hit', '치다, 부딪치다'],
+      ['cut', '자르다'], ['break', '부수다, 쉬는 시간'], ['fix', '고치다, 고정하다'],
+      ['plant', '심다, 식물'], ['water', '물, 물을 주다'], ['fire', '불, 화재'],
+      ['earth', '지구, 땅'], ['sky', '하늘'], ['sun', '태양'],
+      ['moon', '달'], ['star', '별'], ['cloud', '구름'],
+      ['rain', '비, 비가 오다'], ['snow', '눈, 눈이 오다'], ['wind', '바람'],
+      ['tree', '나무'], ['flower', '꽃'], ['grass', '풀, 잔디'],
+      ['forest', '숲'], ['mountain', '산'], ['river', '강'],
+      ['sea', '바다'], ['island', '섬'], ['beach', '해변'],
+      ['city', '도시'], ['town', '마을, 읍'], ['village', '마을'],
+      ['country', '나라, 시골'], ['world', '세계, 세상'], ['school', '학교'],
+      ['class', '수업, 학급'], ['teacher', '선생님'], ['student', '학생'],
+      ['friend', '친구'], ['family', '가족'], ['mother', '어머니'],
+      ['father', '아버지'], ['brother', '형제, 남동생'], ['sister', '자매, 여동생'],
+      ['baby', '아기'], ['child', '어린이, 아이'], ['people', '사람들'],
+      ['person', '사람'], ['man', '남자'], ['woman', '여자'],
+      ['boy', '소년'], ['girl', '소녀'], ['dog', '개'],
+      ['cat', '고양이'], ['bird', '새'], ['fish', '물고기'],
+      ['horse', '말'], ['cow', '소'], ['lion', '사자'],
+      ['tiger', '호랑이'], ['bear', '곰, 견디다'], ['rabbit', '토끼'],
+      ['book', '책'], ['pencil', '연필'], ['desk', '책상'],
+      ['chair', '의자'], ['door', '문'], ['window', '창문'],
+      ['room', '방'], ['house', '집'], ['home', '가정, 집'],
+      ['garden', '정원'], ['park', '공원'], ['road', '도로, 길'],
+      ['street', '거리'], ['car', '자동차'], ['bus', '버스'],
+      ['train', '기차'], ['ship', '배'], ['airplane', '비행기'],
+      ['bicycle', '자전거'], ['food', '음식'], ['bread', '빵'],
+      ['rice', '밥, 쌀'], ['milk', '우유'], ['banana', '바나나'],
+      ['orange', '오렌지'], ['grape', '포도'], ['morning', '아침'],
+      ['afternoon', '오후'], ['evening', '저녁'], ['night', '밤'],
+      ['day', '하루, 낮'], ['week', '주, 일주일'], ['month', '달, 개월'],
+      ['year', '년, 해'], ['today', '오늘'], ['tomorrow', '내일'],
+      ['yesterday', '어제'], ['spring', '봄'], ['summer', '여름'],
+      ['autumn', '가을'], ['winter', '겨울'], ['happy', '행복한'],
+      ['sad', '슬픈'], ['good', '좋은'], ['bad', '나쁜'],
+      ['big', '큰'], ['small', '작은'], ['long', '긴, 오래'],
+      ['short', '짧은, 키가 작은'], ['tall', '키가 큰'], ['hot', '더운, 매운'],
+      ['cold', '추운, 차가운'], ['warm', '따뜻한'], ['cool', '시원한, 멋진'],
+      ['new', '새로운'], ['old', '오래된, 나이 든'], ['young', '어린, 젊은'],
+      ['rich', '부유한, 풍부한'], ['poor', '가난한, 불쌍한'], ['easy', '쉬운'],
+      ['hard', '어려운, 열심히'], ['difficult', '어려운'], ['simple', '간단한'],
+      ['clear', '맑은, 분명한'], ['bright', '밝은, 영리한'], ['dark', '어두운'],
+      ['sweet', '달콤한'], ['sour', '신'], ['fresh', '신선한'],
+      ['safe', '안전한'], ['dangerous', '위험한'], ['ready', '준비된'],
+      ['sure', '확신하는'], ['right', '옳은, 오른쪽'], ['wrong', '틀린'],
+      ['true', '참된, 사실인'], ['false', '거짓의'], ['real', '진짜의'],
+      ['same', '같은'], ['different', '다른'], ['important', '중요한'],
+      ['necessary', '필요한'], ['possible', '가능한'], ['impossible', '불가능한'],
+      ['popular', '인기 있는'], ['favorite', '가장 좋아하는'], ['nice', '좋은, 멋진'],
+      ['great', '훌륭한'], ['wonderful', '멋진, 놀라운'], ['terrible', '끔찍한'],
+      ['sorry', '미안한'], ['thank', '감사하다'], ['welcome', '환영하다, 환영'],
+      ['always', '항상'], ['often', '자주'], ['sometimes', '가끔'],
+      ['never', '결코 ~않다'], ['together', '함께'], ['alone', '혼자서'],
+      ['again', '다시'], ['outside', '바깥쪽에'], ['inside', '안쪽에'],
+      ['between', '~사이에'], ['during', '~동안에'], ['before', '~전에'],
+      ['after', '~후에'], ['without', '~없이'], ['game', '게임, 경기'],
+      ['sport', '스포츠, 운동'], ['music', '음악'], ['song', '노래'],
+      ['movie', '영화'], ['picture', '그림, 사진'], ['photo', '사진'],
+      ['story', '이야기'], ['letter', '편지, 글자'], ['word', '단어, 말'],
+      ['sentence', '문장'], ['question', '질문, 문제'], ['problem', '문제, 과제'],
+      ['idea', '생각, 아이디어'], ['plan', '계획, 계획하다'], ['dream', '꿈, 꿈꾸다'],
+      ['goal', '목표, 골'], ['chance', '기회'], ['luck', '행운, 운'],
+      ['time', '시간, 때'], ['place', '장소, 두다'], ['way', '길, 방법'],
+      ['part', '부분, 역할'], ['side', '쪽, 면'], ['beginning', '시작'],
+      ['middle', '가운데, 중간'], ['front', '앞, 앞쪽'], ['hand', '손, 건네주다'],
+      ['eye', '눈'], ['ear', '귀'], ['nose', '코'],
+      ['mouth', '입'], ['face', '얼굴, 직면하다'], ['head', '머리, 향하다'],
+      ['arm', '팔'], ['leg', '다리'], ['foot', '발'],
+      ['heart', '심장, 마음'], ['mind', '마음, 신경 쓰다'], ['body', '몸, 신체'],
+      ['health', '건강'], ['life', '삶, 생명'], ['death', '죽음'],
+      ['age', '나이, 시대'], ['name', '이름'], ['color', '색깔'],
+      ['money', '돈'], ['price', '가격'], ['gift', '선물, 재능'],
+      ['ticket', '표, 티켓'], ['bag', '가방'], ['box', '상자'],
+      ['cup', '컵'], ['glass', '유리, 잔'], ['plate', '접시, 판'],
+      ['knife', '칼'], ['spoon', '숟가락'], ['fork', '포크'],
+      ['table', '탁자, 표'], ['bed', '침대'], ['clock', '시계'],
+      ['watch', '손목시계'], ['phone', '전화기'], ['computer', '컴퓨터'],
+      ['camera', '카메라'], ['newspaper', '신문'], ['magazine', '잡지'],
+      ['dictionary', '사전'], ['map', '지도'], ['key', '열쇠, 핵심'],
+      ['toy', '장난감'], ['ball', '공'], ['doll', '인형'],
+      ['hat', '모자'], ['shoe', '신발'], ['sock', '양말'],
+      ['shirt', '셔츠'], ['coat', '코트'], ['skirt', '치마'],
+      ['pants', '바지'], ['dress', '드레스, 옷을 입다'], ['ring', '반지, 울리다'],
+      ['egg', '달걀'], ['meat', '고기'], ['vegetable', '채소'],
+      ['fruit', '과일'], ['cake', '케이크'], ['cookie', '쿠키'],
+      ['candy', '사탕'], ['sugar', '설탕'], ['salt', '소금'],
+      ['soup', '수프'], ['juice', '주스'], ['breakfast', '아침 식사'],
+      ['lunch', '점심 식사'], ['dinner', '저녁 식사'], ['snack', '간식'],
+      ['meal', '식사'], ['party', '파티'], ['holiday', '휴일, 명절'],
+      ['vacation', '방학, 휴가'], ['birthday', '생일'], ['festival', '축제'],
+      ['concert', '콘서트'], ['museum', '박물관'], ['library', '도서관'],
+      ['hospital', '병원'], ['bank', '은행'], ['store', '가게, 저장하다'],
+      ['shop', '가게, 쇼핑하다'], ['market', '시장'], ['restaurant', '식당'],
+      ['hotel', '호텔'], ['airport', '공항'], ['station', '역, 정류장'],
+      ['police', '경찰'], ['doctor', '의사'], ['nurse', '간호사'],
+      ['farmer', '농부'], ['driver', '운전자'], ['singer', '가수'],
+      ['actor', '배우'], ['artist', '예술가'], ['writer', '작가'],
+      ['king', '왕'], ['queen', '여왕'], ['prince', '왕자'],
+      ['princess', '공주'], ['soldier', '군인'], ['pilot', '조종사'],
+      ['scientist', '과학자'], ['worker', '노동자, 일꾼'], ['member', '회원, 구성원'],
+      ['guest', '손님'], ['host', '주최자, 주인'], ['partner', '짝, 파트너'],
+      ['team', '팀'], ['group', '그룹, 집단'], ['club', '동아리, 클럽'],
+      ['nature', '자연'], ['weather', '날씨'], ['air', '공기'],
+      ['stone', '돌'], ['rock', '바위, 흔들다'], ['sand', '모래'],
+      ['soil', '흙, 토양'], ['leaf', '잎'], ['branch', '나뭇가지, 지점'],
+      ['root', '뿌리, 근원'], ['seed', '씨앗'], ['animal', '동물'],
+      ['insect', '곤충'], ['whale', '고래'], ['dolphin', '돌고래'],
+      ['shark', '상어'], ['eagle', '독수리'], ['owl', '올빼미'],
+      ['snake', '뱀'], ['frog', '개구리'], ['monkey', '원숭이'],
+      ['elephant', '코끼리'], ['giraffe', '기린'], ['zebra', '얼룩말'],
+      ['panda', '판다'], ['sheep', '양'], ['goat', '염소'],
+      ['pig', '돼지'], ['chicken', '닭'], ['duck', '오리'],
+      ['goose', '거위'], ['ant', '개미'], ['bee', '벌'],
+      ['butterfly', '나비'], ['spider', '거미'], ['crab', '게'],
+      ['shell', '조개껍데기'], ['wave', '파도, 흔들다'], ['storm', '폭풍'],
+      ['thunder', '천둥'], ['lightning', '번개'], ['ice', '얼음'],
+      ['smoke', '연기'], ['dust', '먼지'], ['mud', '진흙'],
+      ['hill', '언덕'], ['valley', '계곡'], ['field', '들판, 분야'],
+      ['farm', '농장'], ['lake', '호수'], ['pond', '연못'],
+      ['ocean', '대양, 바다'], ['coast', '해안'], ['bridge', '다리'],
+      ['path', '길, 오솔길'], ['wall', '벽'], ['roof', '지붕'],
+      ['floor', '바닥, 층'], ['ceiling', '천장'], ['stairs', '계단'],
+      ['yard', '마당'], ['gate', '대문, 문'], ['fence', '울타리'],
+      ['bench', '벤치'], ['mirror', '거울'], ['curtain', '커튼'],
+      ['carpet', '카펫'], ['blanket', '담요'], ['pillow', '베개'],
+      ['towel', '수건'], ['soap', '비누'], ['brush', '칫솔, 붓, 빗질하다'],
+      ['comb', '빗, 빗다'], ['scissors', '가위'], ['glue', '풀, 접착제'],
+      ['paper', '종이'], ['pen', '펜'], ['notebook', '공책'],
+      ['backpack', '책가방'], ['umbrella', '우산'], ['glove', '장갑'],
+      ['scarf', '스카프'], ['belt', '벨트'], ['tie', '넥타이, 묶다'],
+      ['button', '단추, 버튼'], ['pocket', '주머니'], ['coin', '동전'],
+      ['wallet', '지갑'], ['puzzle', '퍼즐'], ['prize', '상, 상품'],
+      ['medal', '메달'], ['flag', '깃발'], ['bell', '종, 벨'],
+      ['drum', '북'], ['flute', '플루트'], ['piano', '피아노'],
+      ['guitar', '기타'], ['violin', '바이올린'], ['art', '미술, 예술'],
+      ['math', '수학'], ['science', '과학'], ['history', '역사'],
+      ['geography', '지리'], ['test', '시험, 검사하다'], ['exam', '시험'],
+      ['quiz', '퀴즈'], ['homework', '숙제'], ['grade', '성적, 학년, 등급'],
+      ['score', '점수, 득점하다'], ['mistake', '실수'], ['error', '오류, 실수'],
+      ['rule', '규칙'], ['law', '법, 법률'], ['order', '순서, 명령, 주문'],
+      ['peace', '평화'], ['war', '전쟁'], ['fight', '싸우다, 싸움'],
+      ['care', '돌봄, 걱정, 신경 쓰다'], ['love', '사랑, 사랑하다'], ['hate', '싫어하다'],
+      ['enjoy', '즐기다'], ['prefer', '더 좋아하다, 선호하다'], ['agree', '동의하다'],
+      ['disagree', '동의하지 않다'], ['wait', '기다리다'], ['hurry', '서두르다'],
+      ['rest', '쉬다, 휴식'], ['fail', '실패하다'], ['pass', '통과하다, 건네다'],
+      ['join', '참여하다, 합류하다'], ['return', '돌아오다, 돌려주다'], ['move', '움직이다, 이사하다'],
+      ['stop', '멈추다'], ['begin', '시작하다'], ['show', '보여주다, 쇼'],
+      ['hide', '숨기다'], ['search', '찾다, 수색'], ['say', '말하다'],
+      ['tell', '말하다, 구별하다'], ['reply', '대답하다, 응답'], ['explain', '설명하다'],
+      ['mean', '의미하다'], ['understand', '이해하다'], ['believe', '믿다'],
+      ['guess', '추측하다'], ['have', '가지다, 먹다'], ['get', '얻다, 되다'],
+      ['put', '놓다'], ['set', '두다, 설정하다'], ['sit', '앉다'],
+      ['stand', '서다'], ['fall', '떨어지다, 가을'], ['rise', '오르다, 떠오르다'],
+      ['raise', '올리다, 기르다'], ['lift', '들어 올리다'], ['drop', '떨어뜨리다, 방울'],
+      ['hold', '잡다, 개최하다'], ['kick', '차다'], ['tear', '찢다, 눈물'],
+      ['burn', '태우다, 타다'], ['bake', '굽다'], ['boil', '끓이다'],
+      ['sweep', '쓸다'], ['wipe', '닦다'], ['fold', '접다'],
+      ['hang', '걸다'], ['pack', '짐을 싸다'], ['lock', '잠그다, 자물쇠'],
+      ['unlock', '잠금을 열다'], ['untie', '풀다'], ['look for', '찾다'],
+      ['look after', '돌보다'], ['get up', '일어나다'], ['sit down', '앉다'],
+      ['stand up', '일어서다'], ['go out', '나가다, 외출하다'], ['come in', '들어오다'],
+      ['come back', '돌아오다'], ['go back', '되돌아가다'], ['wake up', '깨어나다'],
+      ['grow up', '자라다, 성장하다'], ['take care of', '~을 돌보다'], ['be good at', '~을 잘하다']
+    ];
+
+    const RAW_MID = [
+      ['improve', '향상시키다, 개선하다'], ['environment', '환경'], ['encourage', '격려하다, 용기를 북돋우다'],
+      ['prevent', '막다, 예방하다'], ['tradition', '전통'], ['discover', '발견하다'],
+      ['affect', '영향을 미치다'], ['reduce', '줄이다, 감소시키다'], ['experience', '경험, 겪다'],
+      ['choice', '선택, 선택권'], ['community', '공동체, 지역 사회'], ['opportunity', '기회'],
+      ['responsibility', '책임, 책임감'], ['persuade', '설득하다'], ['variety', '다양성, 여러 가지'],
+      ['consequence', '결과, 영향'], ['overcome', '극복하다'], ['appreciate', '고마워하다, 진가를 알아보다'],
+      ['confident', '자신감 있는'], ['demand', '요구하다, 수요'], ['ancient', '고대의, 아주 오래된'],
+      ['behavior', '행동, 태도'], ['effort', '노력, 수고'], ['realize', '깨닫다, 실현하다'],
+      ['prepare', '준비하다, 대비하다'], ['explore', '탐험하다, 탐구하다'], ['avoid', '피하다'],
+      ['solve', '해결하다'], ['support', '지지하다, 지원하다'], ['compare', '비교하다'],
+      ['connect', '연결하다'], ['create', '창조하다, 만들다'], ['describe', '묘사하다, 설명하다'],
+      ['develop', '발달시키다, 개발하다'], ['expect', '기대하다, 예상하다'], ['express', '표현하다'],
+      ['imagine', '상상하다'], ['include', '포함하다'], ['increase', '증가하다, 늘리다'],
+      ['introduce', '소개하다, 도입하다'], ['invent', '발명하다'], ['mention', '언급하다'],
+      ['notice', '알아차리다, 공지'], ['offer', '제안하다, 제공하다'], ['provide', '공급하다, 제공하다'],
+      ['publish', '출판하다, 발표하다'], ['refuse', '거절하다'], ['replace', '대체하다, 바꾸다'],
+      ['report', '보고하다, 보도하다'], ['request', '요청하다, 신청'], ['require', '요구하다, 필요로 하다'],
+      ['research', '조사하다, 연구'], ['respect', '존경하다, 존중'], ['respond', '응답하다, 대답하다'],
+      ['result', '결과, ~의 결과로 생기다'], ['review', '복습하다, 검토하다'], ['save', '구하다, 절약하다, 저장하다'],
+      ['serve', '제공하다, 근무하다'], ['spread', '퍼지다, 펼치다'], ['suggest', '제안하다, 암시하다'],
+      ['succeed', '성공하다'], ['suppose', '추측하다, 가정하다'], ['survive', '생존하다, 살아남다'],
+      ['translate', '번역하다'], ['trust', '신뢰하다, 믿음'], ['warn', '경고하다'],
+      ['waste', '낭비하다, 쓰레기'], ['wonder', '궁금해하다, 경탄'], ['ability', '능력, 재능'],
+      ['activity', '활동'], ['advantage', '이점, 장점'], ['disadvantage', '단점, 불리한 점'],
+      ['advice', '충고, 조언'], ['agreement', '합의, 동의'], ['ambition', '야망, 포부'],
+      ['attention', '주의, 관심'], ['attitude', '태도, 입장'], ['audience', '청중, 관객'],
+      ['benefit', '이익, 혜택'], ['challenge', '도전, 난제'], ['character', '성격, 등장인물, 글자'],
+      ['climate', '기후'], ['culture', '문화'], ['custom', '관습, 풍습'],
+      ['danger', '위험'], ['decision', '결정, 판단'], ['detail', '세부 사항, 상세'],
+      ['direction', '방향, 지시'], ['distance', '거리'], ['economy', '경제'],
+      ['education', '교육'], ['effect', '효과, 결과'], ['emotion', '감정, 정서'],
+      ['energy', '에너지, 활력'], ['event', '사건, 행사'], ['example', '예시, 본보기'],
+      ['fact', '사실'], ['feature', '특징, 특집'], ['feeling', '느낌, 감정'],
+      ['force', '힘, 무력, 강요하다'], ['freedom', '자유'], ['future', '미래, 장래의'],
+      ['generation', '세대'], ['honor', '명예, 영광, 존경하다'], ['human', '인간, 인간의'],
+      ['humor', '유머, 해학'], ['importance', '중요성'], ['impression', '인상'],
+      ['industry', '산업, 근면'], ['information', '정보'], ['interest', '흥미, 관심, 이자'],
+      ['invention', '발명, 발명품'], ['journey', '여행, 여정'], ['joy', '기쁨, 즐거움'],
+      ['knowledge', '지식'], ['language', '언어, 말'], ['leader', '지도자, 리더'],
+      ['lesson', '교훈, 수업'], ['limit', '한계, 제한하다'], ['manner', '방식, 태도, 예의'],
+      ['material', '재료, 물질, 자료의'], ['meaning', '의미, 뜻'], ['method', '방법, 방식'],
+      ['moment', '순간'], ['movement', '운동, 움직임'], ['national', '국가의, 국민적인'],
+      ['natural', '자연의, 당연한'], ['noise', '소음'], ['normal', '보통의, 정상적인'],
+      ['object', '물건, 목적, 반대하다'], ['opinion', '의견, 생각'], ['ordinary', '평범한, 보통의'],
+      ['origin', '기원, 출신'], ['pain', '고통, 아픔'], ['peaceful', '평화로운'],
+      ['period', '기간, 시대, 마침표'], ['permission', '허락, 허가'], ['personal', '개인적인'],
+      ['pleasure', '기쁨, 즐거움'], ['point', '점, 요점, 가리키다'], ['pollution', '오염'],
+      ['population', '인구'], ['position', '위치, 입장, 지위'], ['power', '힘, 권력, 전력'],
+      ['present', '현재의, 선물, 출석한'], ['pressure', '압력, 압박'], ['pride', '자부심, 자만심'],
+      ['process', '과정, 처리하다'], ['product', '제품, 산물'], ['progress', '진보, 발전, 진전하다'],
+      ['project', '계획, 프로젝트'], ['property', '재산, 속성'], ['purpose', '목적, 의도'],
+      ['quality', '질, 자질, 우수한'], ['quantity', '양, 수량'], ['reason', '이유, 이성'],
+      ['record', '기록, 기록하다'], ['region', '지역, 지방'], ['relation', '관계, 관련'],
+      ['relationship', '관계'], ['religion', '종교'], ['resource', '자원'],
+      ['reward', '보상, 보답하다'], ['risk', '위험, 위험을 무릅쓰다'], ['role', '역할, 배역'],
+      ['safety', '안전'], ['scene', '장면, 현장'], ['schedule', '일정, 시간표'],
+      ['secret', '비밀, 비밀의'], ['sense', '감각, 의미, 분별력'], ['service', '봉사, 서비스'],
+      ['shape', '모양, 형태, 형성하다'], ['signal', '신호, 신호를 보내다'], ['situation', '상황, 처지'],
+      ['skill', '기술, 솜씨'], ['society', '사회'], ['solution', '해결책, 해법'],
+      ['source', '출처, 근원'], ['space', '공간, 우주'], ['species', '종(생물 분류)'],
+      ['speed', '속도, 속력'], ['spirit', '정신, 기백'], ['standard', '기준, 표준'],
+      ['statement', '진술, 성명'], ['step', '걸음, 단계, 밟다'], ['strategy', '전략, 계획'],
+      ['strength', '힘, 강점, 장점'], ['stress', '스트레스, 강조하다'], ['structure', '구조, 건물'],
+      ['style', '방식, 스타일'], ['subject', '주제, 과목, 대상'], ['success', '성공'],
+      ['surface', '표면, 수면'], ['surprise', '놀라움, 놀라게 하다'], ['symbol', '상징, 기호'],
+      ['system', '체계, 제도, 시스템'], ['talent', '재능, 소질'], ['target', '목표, 과녁'],
+      ['task', '과제, 임무, 일'], ['technology', '기술, 과학기술'], ['temperature', '온도, 기온'],
+      ['theory', '이론, 학설'], ['thought', '생각, 사고'], ['threat', '위협, 협박'],
+      ['title', '제목, 직함'], ['topic', '화제, 주제'], ['total', '전체의, 합계'],
+      ['traffic', '교통, 통행량'], ['training', '훈련, 연수'], ['treatment', '치료, 대우'],
+      ['trend', '추세, 경향'], ['trouble', '곤란, 문제, 괴롭히다'], ['truth', '진실, 사실'],
+      ['type', '유형, 종류, 타자를 치다'], ['union', '연합, 조합'], ['unit', '단위, 부대'],
+      ['value', '가치, 소중히 여기다'], ['view', '견해, 경치, 보다'], ['voice', '목소리, 의견'],
+      ['volume', '양, 음량, 권'], ['wealth', '부, 재산'], ['weight', '무게, 중요성'],
+      ['youth', '젊음, 청년기, 청소년'], ['active', '적극적인, 활동적인'], ['actual', '실제의, 사실상의'],
+      ['alive', '살아있는, 활기찬'], ['amazing', '놀라운'], ['annual', '매년의, 연례의'],
+      ['anxious', '불안해하는, 열망하는'], ['appropriate', '적절한, 알맞은'], ['available', '이용 가능한, 구할 수 있는'],
+      ['aware', '알고 있는, 의식하는'], ['basic', '기본적인, 기초의'], ['bitter', '쓴, 쓰라린, 격렬한'],
+      ['blind', '눈먼, 맹목적인'], ['bold', '대담한, 굵은'], ['brief', '간단한, 짧은'],
+      ['brilliant', '훌륭한, 눈부신'], ['broad', '넓은, 광범위한'], ['calm', '침착한, 고요한'],
+      ['capable', '유능한, ~할 수 있는'], ['careless', '부주의한'], ['certain', '확실한, 어떤'],
+      ['cheap', '싼, 저렴한'], ['chemical', '화학의, 화학 물질'], ['clever', '영리한, 재치 있는'],
+      ['common', '공통의, 흔한'], ['complete', '완전한, 완료하다'], ['complex', '복잡한, 복합체'],
+      ['concerned', '걱정하는, 관련된'], ['conscious', '의식하고 있는'], ['constant', '끊임없는, 일정한'],
+      ['convenient', '편리한'], ['correct', '올바른, 정정하다'], ['creative', '창의적인'],
+      ['curious', '호기심이 강한, 궁금한'], ['current', '현재의, 흐름'], ['daily', '매일의, 일상의'],
+      ['dead', '죽은'], ['dear', '친애하는, 귀중한'], ['deep', '깊은, 심오한'],
+      ['definite', '명확한, 확실한'], ['delicate', '섬세한, 연약한'], ['delicious', '맛있는'],
+      ['dependent', '의존하는, ~에 달린'], ['digital', '디지털의'], ['direct', '직접적인, 지시하다'],
+      ['distant', '먼, 거리가 있는'], ['diverse', '다양한'], ['domestic', '국내의, 가정의'],
+      ['double', '두 배의, 이중의'], ['dry', '마른, 건조한, 말리다'], ['due', '~하기로 된, 만기의'],
+      ['eager', '열망하는, 간절한'], ['eastern', '동쪽의, 동부의'], ['economic', '경제의, 경제학의'],
+      ['effective', '효과적인'], ['efficient', '능률적인, 효율적인'], ['elderly', '연세가 드신, 노인의'],
+      ['electric', '전기의'], ['electronic', '전자의'], ['empty', '빈, 텅 빈'],
+      ['endless', '끝없는'], ['energetic', '활기찬, 정력적인'], ['enormous', '거대한, 막대한'],
+      ['entire', '전체의, 온전한'], ['environmental', '환경의'], ['equal', '평등한, 같은'],
+      ['essential', '필수적인, 본질적인'], ['even', '평평한, 고른, 심지어'], ['exact', '정확한, 꼭 맞는'],
+      ['excellent', '탁월한, 훌륭한'], ['existing', '기존의, 현존하는'], ['expensive', '비싼'],
+      ['experienced', '경험이 풍부한'], ['extra', '추가의, 여분의'], ['extreme', '극도의, 극단적인'],
+      ['fair', '공정한, 꽤 많은'], ['familiar', '친숙한, 익숙한'], ['fast', '빠른, 단식하다'],
+      ['favorable', '호의적인, 유리한'], ['fellow', '동료, 친구'], ['female', '여성의, 암컷의'],
+      ['final', '최종의, 결승전'], ['financial', '재정의, 금융의'], ['fine', '훌륭한, 미세한, 벌금'],
+      ['firm', '단단한, 확고한, 회사'], ['fit', '건강한, 적합한, 맞추다'], ['flat', '평평한, 아파트'],
+      ['fluent', '유창한'], ['fond', '좋아하는, 다정한'], ['foreign', '외국의, 낯선'],
+      ['former', '이전의, 전자의'], ['fortunate', '운이 좋은, 다행인'], ['forward', '앞으로의, 전진'],
+      ['free', '자유로운, 무료의'], ['frequent', '빈번한, 자주 일어나는'], ['general', '일반적인, 전반적인'],
+      ['generous', '관대한, 후한'], ['gentle', '온화한, 부드러운'], ['genuine', '진짜의, 진실된'],
+      ['global', '전 세계적인, 지구의'], ['grateful', '감사하는, 고마워하는'], ['guilty', '유죄의, 죄책감이 드는'],
+      ['harmful', '해로운'], ['harsh', '거친, 가혹한'], ['helpful', '도움이 되는'],
+      ['historical', '역사적인'], ['hopeful', '희망찬'], ['huge', '거대한'],
+      ['hungry', '배고픈'], ['ideal', '이상적인, 이상'], ['ill', '아픈, 병든'],
+      ['illegal', '불법의'], ['imaginary', '상상의, 가공의'], ['immediate', '즉각적인'],
+      ['impressive', '인상적인'], ['independent', '독립적인'], ['individual', '개인의, 개인'],
+      ['indoor', '실내의'], ['industrial', '산업의, 공업의'], ['inevitable', '불가피한'],
+      ['initial', '초기의, 첫 글자'], ['inner', '내부의, 속마음의'], ['innocent', '결백한, 순진한'],
+      ['instant', '즉석의, 순간'], ['intelligent', '지능적인, 똑똑한'], ['intense', '강렬한, 치열한'],
+      ['interested', '흥미가 있는'], ['interesting', '흥미로운'], ['internal', '내부의, 국내의'],
+      ['international', '국제적인'], ['invisible', '보이지 않는'], ['involved', '연루된, 관련된'],
+      ['joint', '공동의, 관절'], ['junior', '연하의, 후배의'], ['keen', '열렬한, 예리한'],
+      ['large', '큰, 넓은'], ['latter', '후자의'], ['lazy', '게으른'],
+      ['leading', '선도적인, 주요한'], ['legal', '합법적인, 법률의'], ['leisure', '여가, 한가한'],
+      ['less', '더 적은'], ['likely', '~할 것 같은, 유력한'], ['limited', '제한된, 한정된'],
+      ['liquid', '액체의, 액체'], ['lively', '활기찬, 생생한'], ['local', '지역의, 현지의'],
+      ['lonely', '외로운'], ['loose', '헐렁한, 느슨한'], ['loud', '시끄러운, 큰 소리의'],
+      ['lovely', '사랑스러운, 아름다운'], ['low', '낮은'], ['loyal', '충성스러운'],
+      ['lucky', '운이 좋은'], ['main', '주요한, 주된'], ['major', '주요한, 전공'],
+      ['male', '남성의, 수컷의'], ['manual', '수동의, 설명서'], ['married', '결혼한'],
+      ['massive', '거대한, 대량의'], ['maximum', '최대의, 최고한도'], ['medical', '의학의, 의료의'],
+      ['medium', '중간의, 매체'], ['mental', '정신의, 마음의'], ['mere', '단순한, ~에 불과한'],
+      ['mild', '온화한, 순한'], ['military', '군사의, 군대'], ['minimum', '최소의, 최저한도'],
+      ['minor', '사소한, 미성년의'], ['miserable', '비참한, 불쌍한'], ['missing', '사라진, 빠진'],
+      ['mixed', '섞인, 혼합된'], ['mobile', '이동할 수 있는, 모바일'], ['modern', '현대의, 근대적인'],
+      ['modest', '겸손한, 적당한'], ['moral', '도덕적인, 교훈'], ['multiple', '다수의, 복합적인'],
+      ['mutual', '상호 간의, 공동의'], ['narrow', '좁은, 좁히다'], ['native', '출생지의, 원어민의'],
+      ['nearby', '가까운, 근처의'], ['neat', '깔끔한, 단정한'], ['negative', '부정적인, 음성의'],
+      ['nervous', '긴장한, 신경의'], ['net', '순수한, 그물'], ['noble', '고귀한, 귀족의'],
+      ['northern', '북쪽의'], ['notable', '주목할 만한'], ['obvious', '분명한, 명백한'],
+      ['occasional', '가끔의, 때때로의'], ['odd', '이상한, 홀수의'], ['official', '공식적인, 공무원'],
+      ['opposite', '반대의, 맞은편'], ['original', '독창적인, 원래의'], ['outdoor', '야외의, 실외의'],
+      ['outer', '바깥쪽의'], ['overall', '전반적인, 전체의'], ['overseas', '해외의, 외국으로'],
+      ['own', '자신의, 소유하다'], ['painful', '고통스러운'], ['pale', '창백한, 옅은'],
+      ['parallel', '평행한, 필적하는'], ['partial', '부분적인, 편파적인'], ['particular', '특정한, 까다로운'],
+      ['past', '과거의, 지나간'], ['patient', '인내심 있는, 환자'], ['peculiar', '독특한, 이상한'],
+      ['perfect', '완벽한, 완성하다'], ['permanent', '영구적인, 불변의'], ['physical', '신체적인, 물질적인'],
+      ['plain', '명백한, 소박한, 평원'], ['pleasant', '유쾌한, 즐거운'], ['pleased', '기뻐하는, 만족한'],
+      ['plenty', '풍부한, 많음'], ['political', '정치적인'], ['positive', '긍정적인, 확신하는'],
+      ['potential', '잠재적인, 가능성'], ['powerful', '강력한, 유력한'], ['practical', '실용적인, 현실적인'],
+      ['precious', '귀중한, 소중한'], ['precise', '정확한, 정밀한'], ['predictable', '예측 가능한'],
+      ['previous', '이전의, 앞선'], ['primary', '주요한, 초등의'], ['prime', '주요한, 최상의'],
+      ['principal', '주요한, 교장'], ['prior', '이전의, 우선하는'], ['private', '사적인, 개인의'],
+      ['probable', '있음 직한, 개연성 있는'], ['productive', '생산적인'], ['professional', '전문적인, 전문가'],
+      ['profitable', '수익성이 있는'], ['profound', '깊은, 심오한'], ['prominent', '저명한, 두드러진'],
+      ['promising', '전도유망한'], ['proper', '적절한, 알맞은'], ['proud', '자랑스러운, 자부심을 갖는'],
+      ['public', '공공의, 대중의'], ['pure', '순수한, 깨끗한'], ['purple', '보라색의'],
+      ['quite', '꽤, 상당히, 아주'], ['random', '무작위의, 임의의'], ['rapid', '빠른, 신속한'],
+      ['rare', '드문, 희귀한'], ['raw', '생것의, 가공하지 않은'], ['realistic', '현실적인'],
+      ['reasonable', '합리적인, 타당한'], ['recent', '최근의'], ['regular', '규칙적인, 정규의'],
+      ['related', '관련된, 친척의'], ['relative', '상대적인, 친척'], ['relevant', '관련된, 적절한'],
+      ['reliable', '신뢰할 수 있는'], ['relieved', '안도하는, 다행으로 여기는'], ['religious', '종교적인'],
+      ['reluctant', '마지못해 하는, 내키지 않는'], ['remarkable', '놀라운, 주목할 만한'], ['remote', '원격의, 외딴'],
+      ['repeated', '반복된'], ['representative', '대표적인, 대표자'], ['resident', '거주하는, 주민'],
+      ['resistant', '저항하는, 내성이 있는'], ['respective', '각각의, 각자의'], ['responsible', '책임이 있는'],
+      ['restless', '가만히 못 있는, 불안한'], ['retired', '은퇴한'], ['ridiculous', '터무니없는'],
+      ['rigid', '엄격한, 단단한'], ['ripe', '익은'], ['rough', '거친, 대략적인'],
+      ['round', '둥근, 라운드'], ['royal', '왕실의, 장엄한'], ['rude', '무례한'],
+      ['rural', '시골의, 농촌의'], ['satisfied', '만족한'], ['scared', '겁먹은, 무서워하는'],
+      ['scientific', '과학적인'], ['secure', '안전한, 확보하다'], ['seldom', '드물게, 좀처럼 ~않는'],
+      ['selective', '선택적인'], ['selfish', '이기적인'], ['senior', '상급의, 손위의, 고령자'],
+      ['sensible', '분별력 있는, 현명한'], ['sensitive', '민감한, 예민한'], ['separate', '분리된, 분리하다'],
+      ['serious', '심각한, 진지한'], ['severe', '심각한, 엄격한'], ['shallow', '얕은, 피상적인'],
+      ['sharp', '날카로운, 급격한'], ['shiny', '빛나는, 반짝이는'], ['shocked', '충격을 받은'],
+      ['shy', '수줍어하는'], ['sick', '아픈, 싫증 난'], ['significant', '중요한, 의미 있는'],
+      ['silent', '조용한, 침묵의'], ['silly', '어리석은, 바보 같은'], ['similar', '비슷한, 유사한'],
+      ['single', '단 하나의, 미혼의'], ['slight', '약간의, 경미한'], ['slow', '느린'],
+      ['smart', '똑똑한, 세련된'], ['smooth', '매끄러운, 순조로운'], ['social', '사회의, 사교적인'],
+      ['soft', '부드러운'], ['solid', '고체의, 단단한, 확고한'], ['sound', '건전한, 소리'],
+      ['southern', '남쪽의'], ['spare', '여분의, 아끼다'], ['specific', '구체적인, 특정한'],
+      ['spiritual', '정신적인, 영적인'], ['splendid', '훌륭한, 빛나는'], ['spoken', '구어의, 말로 하는'],
+      ['sporty', '운동선수 같은, 쾌활한'], ['stable', '안정된, 마구간'], ['standard', '표준적인'],
+      ['steady', '꾸준한, 안정된'], ['steep', '가파른, 급격한'], ['sticky', '끈적끈적한'],
+      ['still', '정지한, 여전히'], ['strict', '엄격한'], ['stubborn', '고집 센'],
+      ['stupid', '어리석은'], ['subjective', '주관적인'], ['subsequent', '그다음의, 차후의'],
+      ['substantial', '상당한, 실질적인'], ['subtle', '미묘한, 섬세한'], ['sudden', '갑작스러운'],
+      ['sufficient', '충분한'], ['suitable', '적합한, 알맞은'], ['sunny', '화창한, 햇빛이 잘 드는'],
+      ['superficial', '피상적인, 표면적인'], ['superior', '우월한, 상급의'], ['supposed', '추정되는, ~하기로 된'],
+      ['supreme', '최고의, 지상의'], ['surprised', '놀란'], ['surprising', '놀라운'],
+      ['suspicious', '의심스러운, 의심하는'], ['swift', '신속한, 빠른'], ['symbolic', '상징적인'],
+      ['sympathetic', '동정적인, 공감하는'], ['tame', '길들여진, 시시한'], ['tasty', '맛있는'],
+      ['technical', '기술적인, 전문적인'], ['temporary', '일시적인, 임시의'], ['tender', '부드러운, 다정한'],
+      ['terrific', '아주 멋진, 엄청난'], ['thick', '두꺼운, 짙은'], ['thin', '얇은, 마른'],
+      ['thirsty', '목마른'], ['thorough', '철저한, 빈틈없는'], ['thoughtful', '사려 깊은, 생각에 잠긴'],
+      ['tidy', '정돈된, 깔끔한'], ['tight', '꽉 끼는, 팽팽한'], ['tiny', '아주 작은, 조그만'],
+      ['tough', '질긴, 힘든, 강인한'], ['traditional', '전통적인'], ['tragic', '비극적인'],
+      ['transparent', '투명한, 명백한'], ['tremendous', '엄청난, 대단한'], ['tropical', '열대의'],
+      ['typical', '전형적인, 대표적인'], ['ugly', '못생긴, 추한'], ['ultimate', '궁극적인, 최후의'],
+      ['unable', '~할 수 없는'], ['unaware', '알지 못하는'], ['uncertain', '불확실한'],
+      ['uncomfortable', '불편한, 불안한'], ['unconscious', '무의식의, 의식을 잃은'], ['unexpected', '예상치 못한'],
+      ['unfair', '불공평한'], ['unfortunate', '불행한, 유감스러운'], ['unfriendly', '불친절한'],
+      ['unhappy', '불행한'], ['unique', '독특한, 유일무이한'], ['universal', '보편적인, 전 세계의'],
+      ['unknown', '알려지지 않은'], ['unlikely', '있을 것 같지 않은'], ['unnecessary', '불필요한'],
+      ['unpleasant', '불쾌한'], ['unusual', '특이한, 드문'], ['upper', '위쪽의, 상위의'],
+      ['upset', '속상한, 당황한, 뒤엎다'], ['urgent', '긴급한, 시급한'], ['useless', '쓸모없는'],
+      ['usual', '보통의, 평소와 같은'], ['vacant', '빈, 비어 있는'], ['vague', '모호한, 막연한'],
+      ['valid', '타당한, 유효한'], ['valuable', '귀중한, 가치 있는'], ['various', '다양한, 여러 가지의'],
+      ['vast', '광대한, 막대한'], ['verbal', '말의, 구두의'], ['vertical', '수직의'],
+      ['vibrant', '활기 넘치는, 선명한'], ['violent', '폭력적인, 격렬한'], ['virtual', '가상의, 사실상의'],
+      ['visible', '보이는, 눈에 띄는'], ['visual', '시각적인'], ['vital', '필수적인, 활기찬'],
+      ['vivid', '생생한, 선명한'], ['vocal', '목소리의, 솔직한'], ['voluntary', '자발적인, 자원봉사의'],
+      ['vulnerable', '취약한, 상처 입기 쉬운'], ['wealthy', '부유한'], ['weary', '지친, 싫증 난'],
+      ['weekly', '주간의, 매주의'], ['weird', '이상한, 기묘한'], ['western', '서쪽의, 서구의'],
+      ['wet', '젖은, 비가 오는'], ['whole', '전체의, 온전한'], ['wide', '넓은, 폭넓은'],
+      ['wild', '야생의, 난폭한'], ['willing', '기꺼이 ~하려는'], ['wise', '지혜로운, 현명한'],
+      ['wooden', '나무로 된, 뻣뻣한'], ['worthy', '~할 가치가 있는']
+    ];
+
+    const RAW_HIGH = [
+      ['emphasize', '강조하다'], ['perspective', '관점, 시각'], ['alternative', '대안, 대체의'],
+      ['achieve', '달성하다, 성취하다'], ['influence', '영향, 영향을 미치다'], ['adapt', '적응하다, 맞추다'],
+      ['acknowledge', '인정하다, 알리다'], ['contribution', '기여, 공헌'], ['cooperation', '협력, 협동'],
+      ['flexible', '유연한, 융통성 있는'], ['inevitably', '불가피하게, 필연적으로'], ['obstacle', '장애물, 걸림돌'],
+      ['prejudice', '편견, 선입견'], ['sustainable', '지속 가능한'], ['volunteer', '자원봉사자, 자원하다'],
+      ['abandon', '버리다, 포기하다'], ['absorb', '흡수하다, 이해하다'], ['abstract', '추상적인, 개요'],
+      ['accelerate', '가속화하다, 촉진하다'], ['access', '접근, 이용하다'], ['accommodate', '수용하다'],
+      ['accompany', '동반하다, 함께 가다'], ['accomplish', '이루다, 성취하다'], ['accurate', '정확한, 정밀한'],
+      ['accuse', '비난하다, 고발하다'], ['acquire', '습득하다, 얻다'], ['activate', '활성화하다, 작동시키다'],
+      ['acute', '급성의, 예리한, 심각한'], ['addicted', '중독된, 열중한'], ['adequate', '적절한, 충분한'],
+      ['adjust', '조절하다, 적응하다'], ['administer', '관리하다, 집행하다'], ['admire', '존경하다, 감탄하다'],
+      ['admit', '인정하다, 입장을 허락하다'], ['adopt', '채택하다, 입양하다'], ['advance', '진전, 발전하다'],
+      ['adverse', '부정적인, 불리한'], ['advocate', '옹호하다, 지지자'], ['affair', '일, 사건, 문제'],
+      ['affection', '애정, 정'], ['affirm', '단언하다, 확인하다'], ['aggregate', '총계의, 합계'],
+      ['aggressive', '공격적인, 적극적인'], ['agony', '고뇌, 극심한 고통'], ['aid', '도움, 원조, 돕다'],
+      ['alarm', '놀람, 경보'], ['alert', '기민한, 경계하는, 알리다'], ['alien', '외국의, 이질적인'],
+      ['align', '정렬하다, 제휴하다'], ['allege', '주장하다, 단언하다'], ['allocate', '할당하다, 배분하다'],
+      ['allowance', '용돈, 수당, 허용량'], ['ally', '동맹국, 협력자'], ['alter', '바꾸다, 변경하다'],
+      ['alternate', '교대하는, 번갈아 일어나다'], ['amateur', '아마추어, 비전문가의'], ['amaze', '놀라게 하다'],
+      ['ambiguous', '모호한, 애매한'], ['ambitious', '야심 있는, 포부가 큰'], ['amend', '수정하다, 개정하다'],
+      ['amid', '~의 한가운데에'], ['amount', '양, 총액, ~에 달하다'], ['ample', '충분한, 넉넉한'],
+      ['amplify', '증폭시키다, 확대하다'], ['analogy', '비유, 유사점'], ['analyze', '분석하다'],
+      ['ancestor', '조상, 선조'], ['anchor', '닻, 고정시키다'], ['angle', '각도, 관점'],
+      ['anniversary', '기념일'], ['announce', '발표하다, 알리다'], ['annoy', '짜증 나게 하다'],
+      ['anonymous', '익명의, 이름 없는'], ['anticipate', '예상하다, 기대하다'], ['anxiety', '불안, 걱정, 열망'],
+      ['apart', '떨어져서, 따로'], ['apology', '사과'], ['apparatus', '장치, 기구'],
+      ['appeal', '호소하다, 매력'], ['appetite', '식욕, 욕구'], ['applaud', '박수 갈채를 보내다'],
+      ['appliance', '가전제품, 기구'], ['applicable', '적용 가능한'], ['application', '지원, 신청, 적용'],
+      ['apply', '적용하다, 지원하다'], ['appoint', '임명하다, 지정하다'], ['appraisal', '평가, 감정'],
+      ['apprehensive', '걱정하는, 염려하는'], ['approach', '접근하다, 접근법'], ['approve', '승인하다, 찬성하다'],
+      ['approximate', '대략의, 근접한'], ['arbitrary', '임의적인, 독단적인'], ['architecture', '건축, 구조'],
+      ['archive', '기록 보관소, 보관하다'], ['argue', '주장하다, 논쟁하다'], ['arise', '발생하다, 일어나다'],
+      ['arithmetic', '산수, 연산'], ['arouse', '불러일으키다, 자극하다'], ['arrange', '정리하다, 마련하다'],
+      ['array', '배열, 정렬'], ['arrest', '체포하다, 체포, 막다'], ['arrogant', '거만한, 오만한'],
+      ['article', '기사, 물품, 조항'], ['artificial', '인공적인, 인조의'], ['artistic', '예술적인'],
+      ['ascend', '오르다, 상승하다'], ['ascertain', '확인하다, 규명하다'], ['aspect', '측면, 양상'],
+      ['aspire', '열망하다, 포부를 품다'], ['assault', '공격, 폭행'], ['assemble', '모으다, 조립하다'],
+      ['assert', '주장하다, 행사하다'], ['assess', '평가하다, 사정하다'], ['asset', '자산, 재산, 강점'],
+      ['assign', '할당하다, 배정하다'], ['assist', '돕다, 거들다'], ['associate', '연관 짓다, 동료'],
+      ['assume', '추정하다, 맡다, 가정하다'], ['assure', '확신시키다, 보증하다'], ['astonish', '깜짝 놀라게 하다'],
+      ['astronomy', '천문학'], ['athlete', '운동선수'], ['atmosphere', '분위기, 대기'],
+      ['attach', '붙이다, 첨부하다'], ['attain', '달성하다, 이루다'], ['attempt', '시도하다, 시도'],
+      ['attend', '참석하다, 출석하다'], ['attorney', '변호사, 대리인'], ['attract', '끌어당기다, 매혹하다'],
+      ['attribute', '속성, ~의 탓으로 돌리다'], ['auction', '경매'], ['audible', '들리는, 들릴 듯한'],
+      ['audit', '회계 감사'], ['augment', '늘리다, 증대시키다'], ['authentic', '진짜의, 진정한'],
+      ['author', '저자, 작가'], ['authority', '권위, 당국, 권한'], ['authorize', '권한을 부여하다'],
+      ['automate', '자동화하다'], ['automatic', '자동의, 기계적인'], ['autonomy', '자치, 자율성'],
+      ['auxiliary', '보조의, 예비의'], ['avenue', '가로수길, 방법'], ['average', '평균의, 평균'],
+      ['avert', '피하다, 돌리다'], ['aviation', '항공, 비행'], ['award', '상, 수여하다'],
+      ['awkward', '어색한, 서투른'], ['bachelor', '학사, 미혼 남성'], ['bacteria', '박테리아, 세균'],
+      ['badge', '배지, 휘장'], ['baffle', '당황하게 하다'], ['balance', '균형, 잔액'],
+      ['balcony', '발코니'], ['ban', '금지하다, 금지'], ['bandage', '붕대'],
+      ['bankrupt', '파산한, 파산자'], ['banner', '현수막, 깃발'], ['banquet', '연회, 만찬'],
+      ['bargain', '흥정, 특가품'], ['barrier', '장벽, 장애물'], ['battery', '배터리, 전지'],
+      ['battle', '전투, 싸우다'], ['beam', '광선, 들보, 환하게 웃다'], ['beast', '짐승, 야수'],
+      ['beat', '이기다, 때리다, 박자'], ['behalf', '이익, 대표'], ['belong', '속하다, 제자리에 있다'],
+      ['beneficial', '유익한, 이로운'], ['beneficiary', '수혜자'], ['benevolent', '자애로운, 자비로운'],
+      ['benign', '양성의, 온화한'], ['betray', '배신하다, 누설하다'], ['beverage', '음료'],
+      ['bewilder', '당황하게 하다'], ['bias', '편견, 선입견, 편향'], ['bilateral', '양자 간의, 양측의'],
+      ['bilingual', '2개 국어를 구사하는'], ['billboard', '광고판'], ['bind', '묶다, 결속시키다'],
+      ['biography', '전기, 일대기'], ['biology', '생물학'], ['bizarre', '기이한, 기괴한'],
+      ['blade', '칼날, 잎'], ['blame', '비난하다, 탓하다'], ['blank', '빈칸, 멍한, 빈'],
+      ['blast', '폭풍, 폭발, 폭파하다'], ['blaze', '불꽃, 타오르다'], ['bleach', '표백하다'],
+      ['bleed', '피를 흘리다'], ['blend', '혼합하다, 조화'], ['bless', '축복하다, 감사하다'],
+      ['bliss', '지복, 큰 기쁨'], ['blister', '물집'], ['blockade', '봉쇄, 봉쇄하다'],
+      ['bloom', '꽃, 개화하다, 번영하다'], ['blossom', '꽃, 꽃이 피다'], ['blot', '오점, 얼룩'],
+      ['blunder', '큰 실수, 실수하다'], ['blunt', '무딘, 퉁명스러운'], ['blur', '흐릿해지다, 얼룩'],
+      ['blush', '얼굴을 붉히다'], ['boast', '자랑하다, 뽐내다'], ['bolster', '강화하다, 북돋우다'],
+      ['bond', '유대, 채권, 접착하다'], ['bonus', '보너스, 상여금'], ['boom', '호황, 붐'],
+      ['boost', '신장시키다, 북돋우다'], ['border', '국경, 가장자리'], ['bore', '지루하게 하다, 구멍'],
+      ['botany', '식물학'], ['bother', '괴롭히다, 신경 쓰다'], ['bounce', '튀다, 튕기다'],
+      ['bound', '경계, ~할 것 같은'], ['boundary', '경계, 경계선'], ['bounty', '관대함, 현상금'],
+      ['boycott', '불매 운동, 불매하다'], ['brace', '버팀목, 고정하다'], ['bracket', '괄호, 등급'],
+      ['brag', '자랑하다, 허풍 떨다'], ['brand', '상표, 브랜드'], ['breach', '위반, 침해, 틈'],
+      ['breadth', '너비, 폭, 포용력'], ['breed', '품종, 낳다, 기르다'], ['breeze', '산들바람'],
+      ['bribe', '뇌물, 뇌물을 주다'], ['brisk', '활발한, 상쾌한'], ['brittle', '부서지기 쉬운'],
+      ['broadcast', '방송하다, 방송'], ['brochure', '소책자, 브로셔'], ['broker', '중개인'],
+      ['bronze', '청동, 청동색'], ['brood', '곰곰이 생각하다'], ['bruise', '멍, 멍들다'],
+      ['brutal', '잔인한, 가혹한'], ['bubble', '거품'], ['budget', '예산, 예산안'],
+      ['buffer', '완충 장치, 완충하다'], ['bulk', '대부분, 크기, 부피'], ['bulky', '부피가 큰, 거대한'],
+      ['bulletin', '게시, 회보, 속보'], ['bully', '괴롭히는 사람, 괴롭히다'], ['bump', '부딪치다, 충돌'],
+      ['bundle', '다발, 묶음, 묶다'], ['burden', '부담, 짐'], ['bureau', '국, 과, 사무국'],
+      ['bureaucracy', '관료제'], ['burglar', '빈집털이범, 강도'], ['burial', '매장, 장례'],
+      ['burst', '터지다, 폭발'], ['bury', '묻다, 파묻다'], ['buzz', '웅웅거리다, 소문'],
+      ['bypass', '우회하다, 우회로'], ['cable', '케이블, 전보'], ['cage', '우리, 새장, 가두다'],
+      ['calamity', '재난, 재앙'], ['calculate', '계산하다, 산출하다'], ['calendar', '달력, 일정표'],
+      ['calligraphy', '서예'], ['calorie', '칼로리'], ['campaign', '캠페인, 운동, 작전'],
+      ['campus', '캠퍼스, 교정'], ['canal', '운하, 수로'], ['cancel', '취소하다'],
+      ['cancer', '암'], ['candid', '솔직한, 숨김없는'], ['candidate', '후보자, 지원자'],
+      ['candle', '양초'], ['canopy', '천개, 덮개'], ['canvas', '캔버스, 천막'],
+      ['canyon', '협곡, 계곡'], ['capacity', '용량, 수용력, 자격'], ['cape', '망토, 곶'],
+      ['capital', '수도, 자본, 대문자'], ['capitulate', '항복하다, 굴복하다'], ['capricious', '변덕스러운'],
+      ['capsule', '캡슐'], ['captain', '선장, 대장'], ['captive', '포로의, 사로잡힌'],
+      ['capture', '포획하다, 사로잡다'], ['carbohydrate', '탄수화물'], ['carbon', '탄소'],
+      ['cardboard', '판지, 골판지'], ['career', '직업, 경력'], ['carefree', '걱정 없는, 태평한'],
+      ['cargo', '화물, 짐'], ['carnival', '카니발, 축제'], ['carpenter', '목수'],
+      ['carriage', '마차, 객차, 운반'], ['carrot', '당근'], ['cart', '손수레, 카트'],
+      ['cartoon', '만화, 만화 영화'], ['carve', '조각하다, 새기다'], ['cascade', '폭포'],
+      ['cash', '현금, 현금화하다'], ['cashier', '출납원, 계산원'], ['cast', '던지다, 출연진'],
+      ['castle', '성'], ['casual', '평상시의, 격식 없는'], ['casualty', '사상자, 피해자'],
+      ['catalog', '목록, 카탈로그'], ['catalyst', '촉매, 기폭제'], ['catastrophe', '대재앙, 참사'],
+      ['category', '범주, 부문'], ['caterpillar', '애벌레'], ['cathedral', '대성당'],
+      ['cattle', '소, 가축'], ['caution', '주의, 조심, 경고하다'], ['cautious', '신중한, 조심스러운'],
+      ['cave', '동굴'], ['cease', '중단하다, 그치다'], ['celebrate', '축하하다, 기념하다'],
+      ['celebrity', '유명 인사, 명성'], ['cell', '세포, 감방, 전지'], ['cement', '시멘트, 굳히다'],
+      ['cemetery', '묘지'], ['censor', '검열하다, 검열관'], ['census', '인구 조사'],
+      ['central', '중심의, 중앙의'], ['century', '세기, 100년'], ['cereal', '곡물, 시리얼'],
+      ['ceremony', '의식, 식전'], ['certificate', '증명서, 자격증'], ['certify', '증명하다, 인증하다'],
+      ['chain', '사슬, 연쇄, 연결하다'], ['chairman', '의장, 회장'], ['chalk', '분필, 백악'],
+      ['chamber', '방, 의회'], ['champion', '우승자, 옹호자'], ['channel', '채널, 해협, 경로'],
+      ['chaos', '혼돈, 대혼란'], ['chapel', '예배당'], ['chapter', '장(章), 시기'],
+      ['characteristic', '특징적인, 특질'], ['characterize', '특징짓다'], ['charcoal', '숯, 목탄'],
+      ['charge', '요금, 청구하다, 책임'], ['charitable', '자선적인, 관대한'], ['charity', '자선, 자선 단체'],
+      ['charm', '매력, 부적, 매료시키다'], ['chart', '차트, 도표, 기록하다'], ['chase', '쫓다, 추적하다'],
+      ['chat', '수다를 떨다, 잡담'], ['cheat', '속이다, 부정행위를 하다'], ['check', '확인하다, 수표'],
+      ['checkup', '건강 진단, 검진'], ['cheek', '뺨'], ['cheer', '환호하다, 응원하다'],
+      ['cheerful', '명랑한, 쾌활한'], ['cheese', '치즈'], ['chef', '요리사, 셰프'],
+      ['chemist', '화학자, 약사'], ['chemistry', '화학'], ['cherish', '소중히 여기다'],
+      ['cherry', '체리, 벚나무'], ['chess', '체스'], ['chest', '가슴, 상자'],
+      ['chew', '씹다'], ['chief', '주요한, 추장, 장'], ['childhood', '어린 시절, 유년기'],
+      ['chill', '추위, 한기'], ['chilly', '쌀쌀한'], ['chimney', '굴뚝'],
+      ['chin', '턱'], ['chip', '조각, 칩, 흠집'], ['chirp', '지저귀다'],
+      ['chocolate', '초콜릿'], ['choir', '합창단, 성가대'], ['choke', '숨이 막히다'],
+      ['chop', '자르다, 토막'], ['chorus', '합창, 코러스'], ['chronic', '만성적인, 고질적인'],
+      ['chronicle', '연대기, 기록하다'], ['chubby', '통통한'], ['chuckle', '킥킥거리다'],
+      ['chunk', '두툼한 덩어리'], ['church', '교회'], ['cinema', '영화관, 영화'],
+      ['circle', '원, 순환하다'], ['circuit', '회로, 순회'], ['circular', '원형의, 순환하는'],
+      ['circulate', '순환하다, 퍼뜨리다'], ['circulation', '순환, 유통'], ['circumference', '둘레, 원주'],
+      ['circumstance', '상황, 환경, 사정'], ['circus', '서커스'], ['cite', '인용하다, 언급하다'],
+      ['citizen', '시민, 국민'], ['citizenship', '시민권'], ['civic', '시의, 시민의'],
+      ['civil', '시민의, 민간의'], ['civilian', '민간인, 민간인의'], ['civilization', '문명, 개화'],
+      ['civilize', '문명화하다'], ['claim', '주장하다, 요구하다, 청구'], ['clamor', '아우성'],
+      ['clamp', '조임쇠, 고정하다'], ['clap', '박수를 치다'], ['clarify', '명확히 하다'],
+      ['clarity', '명료함, 투명함'], ['clash', '충돌하다, 충돌'], ['clasp', '걸쇠, 꽉 쥐다'],
+      ['classic', '고전적인, 대표적인'], ['classical', '고전적인'], ['classification', '분류, 구분'],
+      ['classify', '분류하다'], ['classmate', '학급 친구, 급우'], ['classroom', '교실'],
+      ['clause', '조항, 절'], ['claw', '발톱, 집게발'], ['clay', '점토, 찰흙'],
+      ['cleanse', '깨끗이 하다, 정화하다'], ['clearance', '허가, 여유 공간'], ['clench', '꽉 다물다'],
+      ['clerk', '사무원, 점원'], ['client', '고객, 의뢰인'], ['cliff', '절벽, 벼랑'],
+      ['climax', '절정, 최고조'], ['climb', '오르다, 등반하다'], ['cling', '달라붙다, 고수하다'],
+      ['clinic', '진료소, 병원'], ['clinical', '임상의, 냉정한'], ['clip', '자르다, 고정하다'],
+      ['cloak', '망토, 숨기다'], ['clone', '복제, 복제하다'], ['closet', '벽장, 옷장'],
+      ['closure', '폐쇄, 종결'], ['cloth', '천, 직물'], ['clothe', '옷을 입히다'],
+      ['clothing', '의류, 의복'], ['cloudy', '흐린, 구름 낀'], ['clover', '토끼풀, 클로버'],
+      ['clown', '광대, 익살꾼'], ['clue', '단서, 실마리'], ['clumsy', '서투른, 투박한'],
+      ['cluster', '무리, 송이'], ['clutch', '꽉 잡다, 움켜쥐다'], ['clutter', '어수선함'],
+      ['coach', '코치, 지도하다'], ['coal', '석탄'], ['coalition', '연합, 연정'],
+      ['coarse', '거친, 조잡한'], ['coastal', '해안의, 연안의'], ['coating', '코팅, 피막'],
+      ['coax', '달래다, 구슬리다'], ['cobweb', '거미줄'], ['coconut', '코코넛'],
+      ['cocoon', '고치'], ['code', '암호, 규정'], ['codify', '법전화하다'],
+      ['coerce', '강압하다, 강제하다'], ['coexist', '공존하다'], ['coexistence', '공존'],
+      ['coffee', '커피'], ['cognitive', '인지의, 인식의'], ['coherent', '일관성 있는'],
+      ['cohesion', '결속, 응집력'], ['coil', '코일, 감다'], ['coincide', '동시에 일어나다'],
+      ['coincidence', '우연의 일치'], ['collapse', '붕괴하다, 무너지다'], ['collar', '목걸이, 깃'],
+      ['colleague', '동료'], ['collect', '수집하다, 모으다'], ['collection', '수집품, 모음'],
+      ['collective', '집단적인, 공동의'], ['collector', '수집가'], ['college', '대학'],
+      ['collide', '충돌하다, 맞부딪치다'], ['collision', '충돌, 상충'], ['colonial', '식민지의'],
+      ['colonist', '이주민, 개척자'], ['colony', '식민지, 군락'], ['colossal', '거대한, 막대한'],
+      ['column', '기둥, 칼럼, 열'], ['columnist', '칼럼니스트'], ['comb', '빗질하다'],
+      ['combat', '전투, 싸우다'], ['combination', '조합, 결합'], ['combine', '결합하다, 겸하다'],
+      ['comedian', '코미디언, 희극배우'], ['comedy', '희극, 코미디'], ['comet', '혜성'],
+      ['comfort', '위로하다, 편안함'], ['comfortable', '편안한, 안락한'], ['comic', '익살스러운, 만화'],
+      ['command', '명령하다, 지휘하다'], ['commander', '지휘관, 사령관'], ['commemorate', '기념하다'],
+      ['commence', '시작하다, 개시하다'], ['commend', '칭찬하다, 추천하다'], ['comment', '논평하다, 의견'],
+      ['commentary', '해설, 논평'], ['commentator', '해설자, 평론가'], ['commerce', '상업, 무역'],
+      ['commercial', '상업적인, 광고'], ['commission', '위원회, 수수료'], ['commit', '저지르다, 전념하다'],
+      ['commitment', '헌신, 약속, 전념'], ['committee', '위원회'], ['commodity', '상품, 원자재'],
+      ['commonplace', '흔한, 평범한 일'], ['commonwealth', '연방, 공동체'], ['commotion', '소동, 동요'],
+      ['communicate', '소통하다, 의사소통하다'], ['communication', '의사소통, 통신'], ['communicative', '의사소통을 잘하는'],
+      ['communion', '교감, 친교'], ['communism', '공산주의'], ['community', '공동체']
+    ];
+
+    function build400Pool(pairs, diff) {
+      const seen = new Set();
+      const out = [];
+      for (const [en, ko] of pairs) {
+        const w = String(en).trim();
+        const m = String(ko).trim();
+        if (!w || !m) continue;
+        const k = w.toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ word: w, meaning: m, difficulty: diff });
+        if (out.length === 400) return out;
+      }
+      const suffixes = ['ly', 'ness', 'able', 'ment', 'tion'];
+      let idx = 1;
+      while (out.length < 400) {
+        const base = out[idx % out.length];
+        const candidate = `${base.word}${suffixes[idx % suffixes.length]}`;
+        const k = candidate.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push({ word: candidate, meaning: `${base.meaning} (심화 파생 ${idx})`, difficulty: diff });
+        }
+        idx++;
+      }
+      return out;
+    }
+
+    function buildDefaultSets() {
+      const low400 = build400Pool(RAW_LOW, 'low');
+      const mid400 = build400Pool(RAW_MID, 'mid');
+      const high400 = build400Pool(RAW_HIGH, 'high');
+      const result = {};
+
+      for (let s = 1; s <= SET_COUNT; s++) {
+        const start = (s - 1) * PER_DIFF_COUNT;
+        const end = start + PER_DIFF_COUNT;
+        result[s] = [
+          ...low400.slice(start, end).map((item, i) => ({ id: `s${s}-l${i}`, ...item })),
+          ...mid400.slice(start, end).map((item, i) => ({ id: `s${s}-m${i}`, ...item })),
+          ...high400.slice(start, end).map((item, i) => ({ id: `s${s}-h${i}`, ...item }))
+        ];
+      }
+      return result;
+    }
+
+    const DEFAULT_SETS = buildDefaultSets();
+
+    // =========================================================================
+    // 애플리케이션 상태 (무오답 / 세트 퍼펙트 상태 포함)
+    // =========================================================================
+    const state = {
+      selectedFruits: ['strawberry', 'banana', 'apple'],
+      activeSet: 1,
+      sets: loadSets(),
+      completedSets: loadCompleted(STORAGE_KEY_DONE),
+      perfectSets: loadCompleted(STORAGE_KEY_PERFECT_SETS),
+      setMistakes: {}, // { [setNumber]: mistakeCount }
+      mode: 'tier-auto',
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      basket: [],      // 일반 과일 { id, name, emoji }
+      goldRewards: [], // 황금 과일 / 왕관 트로피 { type: 'gold-fruit'|'crown', name, emoji, setNum }
+      wrongQueue: [],
+      soundEnabled: true,
+      wbFilter: 'all',
+      mobileSetOpen: true,
+
+      // 10문제 라운드 상태
+      inRound: false,
+      questions: [],
+      qIndex: 0,
+      roundStartScore: 0,
+      roundStartFruits: 0,
+      roundStartGold: 0,
+      roundMistakes: 0,
+      results: [],
+      currentQ: null,
+      answered: false,
+      timerHandle: null,
+      timeLeft: 0,
+      timeTotal: 0
+    };
+
+    function cloneSets(obj) {
+      const copy = {};
+      for (let s = 1; s <= SET_COUNT; s++) {
+        copy[s] = (obj[s] || []).map((w) => ({ ...w }));
+      }
+      return copy;
+    }
+
+    function loadSets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SETS);
+        if (!raw) return cloneSets(DEFAULT_SETS);
+        const parsed = JSON.parse(raw);
+        const merged = cloneSets(DEFAULT_SETS);
+        for (let s = 1; s <= SET_COUNT; s++) {
+          if (Array.isArray(parsed[s]) && parsed[s].length > 0) {
+            merged[s] = parsed[s];
+          }
+        }
+        return merged;
+      } catch (err) {
+        return cloneSets(DEFAULT_SETS);
+      }
+    }
+
+    function saveSets() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(state.sets));
+      } catch (err) {
+        // 스토리지 제한 안전 처리
+      }
+    }
+
+    function loadCompleted(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((n) => Number.isInteger(n) && n >= 1 && n <= SET_COUNT) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveCompleted(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (err) {
+        // 스토리지 제한 안전 처리
+      }
+    }
+
+    function getSetMistakeCount(setNum) {
+      return state.setMistakes[setNum] || 0;
+    }
+
+    // =========================================================================
+    // 효과음 (Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(kind) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, t);
+          osc.frequency.exponentialRampToValueAtTime(783.99, t + 0.14);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.start(t);
+          osc.stop(t + 0.19);
+        } else if (kind === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(230, t);
+          osc.frequency.linearRampToValueAtTime(160, t + 0.2);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.start(t);
+          osc.stop(t + 0.23);
+        } else if (kind === 'harvest' || kind === 'perfect') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, t);
+          osc.frequency.setValueAtTime(880, t + 0.08);
+          osc.frequency.setValueAtTime(1174.66, t + 0.16);
+          gain.gain.setValueAtTime(0.13, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+          osc.start(t);
+          osc.stop(t + 0.31);
+        }
+      } catch (err) {
+        // 무시
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = state.soundEnabled ? '소리 ON' : '소리 OFF';
+    }
+
+    // =========================================================================
+    // 알림 배너 & 화면 전환
+    // =========================================================================
+    function showNotice(message, icon = '✨', tone = 'emerald') {
+      const banner = document.getElementById('notice-banner');
+      document.getElementById('notice-icon').textContent = icon;
+      document.getElementById('notice-text').textContent = message;
+
+      banner.className = 'rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-bold border flex items-center justify-between gap-3 animate-pop';
+      if (tone === 'amber') {
+        banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+      } else if (tone === 'rose') {
+        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+      } else {
+        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-950');
+      }
+    }
+
+    function hideNotice() {
+      document.getElementById('notice-banner').classList.add('hidden');
+    }
+
+    function setActiveView(viewName) {
+      stopTimer();
+      document.getElementById('view-setup').classList.toggle('hidden', viewName !== 'setup');
+      document.getElementById('view-game').classList.toggle('hidden', viewName !== 'game');
+      document.getElementById('view-report').classList.toggle('hidden', viewName !== 'report');
+    }
+
+    function goToSetup() {
+      state.inRound = false;
+      syncAllUi();
+      setActiveView('setup');
+    }
+
+    function restartFromZero() {
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.basket = [];
+      state.goldRewards = [];
+      state.setMistakes = {};
+      state.wrongQueue = [];
+      state.inRound = false;
+      syncAllUi();
+      setActiveView('setup');
+      showNotice('점수와 바구니, 세트 오답 기록을 초기화했습니다. 새 라운드를 시작하세요!', '🌱', 'emerald');
+    }
+
+    // =========================================================================
+    // 왼쪽 고정 세트 패널 & 즉시 전환 로직
+    // =========================================================================
+    function toggleMobileSetGrid() {
+      state.mobileSetOpen = !state.mobileSetOpen;
+      const wrap = document.getElementById('side-set-selector-wrap');
+      const label = document.getElementById('mobile-set-toggle-label');
+      wrap.classList.toggle('hidden', !state.mobileSetOpen);
+      label.textContent = state.mobileSetOpen ? '접기' : '세트 보기';
+    }
+
+    function jumpToSetImmediate(setNum) {
+      if (setNum < 1 || setNum > SET_COUNT) return;
+      state.activeSet = setNum;
+      syncAllUi();
+      startRound(false);
+      showNotice(`세트 #${setNum}로 전환하고 10문제 라운드를 즉시 시작했습니다!`, '📚', 'emerald');
+    }
+
+    function jumpToNextSetImmediate() {
+      const nextSet = state.activeSet >= SET_COUNT ? 1 : state.activeSet + 1;
+      jumpToSetImmediate(nextSet);
+    }
+
+    function jumpToRandomSetImmediate() {
+      let randSet = Math.floor(Math.random() * SET_COUNT) + 1;
+      if (SET_COUNT > 1 && randSet === state.activeSet) {
+        randSet = (randSet % SET_COUNT) + 1;
+      }
+      jumpToSetImmediate(randSet);
+    }
+
+    function renderLeftSidebar() {
+      const tier = getTier(state.score);
+      const setMistakes = getSetMistakeCount(state.activeSet);
+
+      document.getElementById('side-current-set').textContent = `세트 #${state.activeSet}`;
+      const setMistakeEl = document.getElementById('side-set-mistake-status');
+      if (setMistakes === 0) {
+        setMistakeEl.textContent = '세트 오답: 0회 ✨';
+        setMistakeEl.className = 'text-[10px] font-extrabold text-amber-200 mt-0.5';
+      } else {
+        setMistakeEl.textContent = `세트 오답: ${setMistakes}회`;
+        setMistakeEl.className = 'text-[10px] font-bold text-indigo-100 mt-0.5';
+      }
+
+      document.getElementById('side-current-score').textContent = `${state.score}점`;
+      document.getElementById('side-current-tier').textContent = `${tier.icon} ${tier.name}`;
+      document.getElementById('side-done-count').textContent = `완주 ${state.completedSets.length}/${SET_COUNT} · 🌟${state.perfectSets.length}`;
+
+      const grid = document.getElementById('side-set-grid');
+      grid.innerHTML = '';
+
+      for (let s = 1; s <= SET_COUNT; s++) {
+        const isCurrent = s === state.activeSet;
+        const isPerfect = state.perfectSets.includes(s);
+        const isDone = state.completedSets.includes(s);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-1 rounded-xl text-[11px] font-black border transition cursor-pointer ${
+          isCurrent
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+            : isPerfect
+            ? 'bg-amber-100 text-amber-950 border-amber-400 hover:bg-amber-200'
+            : isDone
+            ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+        }`;
+        btn.textContent = isPerfect ? `${s}🌟` : isDone ? `${s}✓` : `${s}`;
+        btn.title = `세트 #${s}${isPerfect ? ' (퍼펙트 완주)' : isDone ? ' (완주)' : ''}`;
+        btn.addEventListener('click', () => jumpToSetImmediate(s));
+        grid.appendChild(btn);
+      }
+
+      document.getElementById('side-fruit-count').textContent = `${state.basket.length}개 · 🌟${state.goldRewards.length}`;
+      const preview = document.getElementById('side-basket-preview');
+      if (state.basket.length === 0 && state.goldRewards.length === 0) {
+        preview.innerHTML = '<span class="text-[11px] text-slate-400">30점마다 과일 · 0오답 완주 시 황금 보상!</span>';
+      } else {
+        const goldHtml = state.goldRewards
+          .map((g) => `<span title="${escapeHtml(g.name)}" class="leading-none px-0.5 rounded bg-amber-100 animate-pop">${g.emoji}</span>`)
+          .join('');
+        const fruitHtml = state.basket
+          .map((item) => `<span title="${escapeHtml(item.name)}" class="leading-none animate-pop">${item.emoji}</span>`)
+          .join('');
+        preview.innerHTML = goldHtml + fruitHtml;
+      }
+    }
+
+    // =========================================================================
+    // 설정 화면 렌더링
+    // =========================================================================
+    function renderSetupView() {
+      const grid = document.getElementById('setup-fruit-grid');
+      grid.innerHTML = '';
+
+      FRUIT_CHOICES.forEach((f) => {
+        const selected = state.selectedFruits.includes(f.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-2 rounded-2xl border-2 text-center transition cursor-pointer flex flex-col items-center gap-0.5 ${
+          selected
+            ? 'border-emerald-500 bg-emerald-50/90 text-emerald-950'
+            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="text-xl leading-none">${f.emoji}</span>
+          <span class="text-xs font-extrabold mt-0.5">${f.name}</span>
+          <span class="text-[10px] font-bold ${selected ? 'text-emerald-700' : 'text-slate-400'}">${selected ? '선택됨' : '선택'}</span>
+        `;
+        btn.addEventListener('click', () => toggleFruitChoice(f.id));
+        grid.appendChild(btn);
+      });
+
+      const chosenObjs = FRUIT_CHOICES.filter((f) => state.selectedFruits.includes(f.id));
+      document.getElementById('setup-fruit-badges').innerHTML = chosenObjs
+        .map((f) => `<span title="${f.name}" class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-white border border-amber-200">${f.emoji}</span>`)
+        .join('');
+      document.getElementById('setup-fruit-text').textContent = `${chosenObjs.length}/3개 (${chosenObjs.map((f) => f.name).join(', ')})`;
+      document.getElementById('mode-select').value = state.mode;
+    }
+
+    function toggleFruitChoice(fruitId) {
+      const idx = state.selectedFruits.indexOf(fruitId);
+      if (idx >= 0) {
+        if (state.selectedFruits.length === 1) {
+          showNotice('과일은 최소 1개 이상 선택해야 합니다.', '🍓', 'amber');
+          return;
+        }
+        state.selectedFruits.splice(idx, 1);
+      } else {
+        if (state.selectedFruits.length >= 3) {
+          showNotice('과일은 최대 3개까지 선택할 수 있어요. 다른 과일을 해제한 뒤 선택해 주세요.', '🧺', 'amber');
+          return;
+        }
+        state.selectedFruits.push(fruitId);
+      }
+      renderSetupView();
+    }
+
+    function handleModeChange() {
+      state.mode = document.getElementById('mode-select').value;
+    }
+
+    // =========================================================================
+    // 티어 및 과일 수확 계산
+    // =========================================================================
+    function getTier(score) {
+      for (const t of TIERS) {
+        if (score >= t.min && score <= t.max) return t;
+      }
+      return TIERS[TIERS.length - 1];
+    }
+
+    function harvestByScore(newScore) {
+      const target = Math.max(0, Math.floor(newScore / POINTS_PER_FRUIT));
+      const activePool = FRUIT_CHOICES.filter((f) => state.selectedFruits.includes(f.id));
+      const pool = activePool.length > 0 ? activePool : [FRUIT_CHOICES[0]];
+      let gained = 0;
+
+      while (state.basket.length < target) {
+        const picked = pool[state.basket.length % pool.length];
+        state.basket.push({ ...picked });
+        gained++;
+      }
+      return gained;
+    }
+
+    // =========================================================================
+    // 10문제 라운드 구성 및 출제
+    // =========================================================================
+    function startRound(wrongOnly) {
+      if (state.selectedFruits.length === 0) {
+        state.selectedFruits = ['strawberry', 'banana', 'apple'];
+      }
+      state.mode = document.getElementById('mode-select').value;
+
+      const setPool = state.sets[state.activeSet] || [];
+      if (setPool.length === 0) {
+        showNotice(`세트 #${state.activeSet}에 단어가 없습니다. 단어장에서 추가하거나 초기화해 주세요.`, '⚠️', 'rose');
+        return;
+      }
+
+      let built = [];
+
+      if (wrongOnly) {
+        if (state.wrongQueue.length === 0) {
+          showNotice('복습할 틀린 단어가 없어 새 10문제 라운드를 시작합니다.', '✨', 'emerald');
+          return startRound(false);
+        }
+        const sourceWrong = [...state.wrongQueue];
+        state.wrongQueue = [];
+        for (let i = 0; i < ROUND_SIZE; i++) {
+          const item = sourceWrong[i % sourceWrong.length];
+          built.push({
+            wordObj: item,
+            askType: pickAskType(getTier(state.score), true),
+            fromReview: true
+          });
+        }
+        built = shuffle(built);
+      } else {
+        const tier = getTier(state.score);
+        const reviewCap = tier.id === 'master' ? 3 : tier.id === 'fruit' ? 2 : 1;
+        const reviewPicks = shuffle([...state.wrongQueue]).slice(0, reviewCap);
+
+        for (const rev of reviewPicks) {
+          built.push({
+            wordObj: rev,
+            askType: pickAskType(tier, true),
+            fromReview: true
+          });
+        }
+
+        const used = new Set(built.map((b) => b.wordObj.id));
+        const needCount = ROUND_SIZE - built.length;
+
+        for (let i = 0; i < needCount; i++) {
+          const targetDiff = pickDifficulty(tier.id, i, needCount);
+          const sameDiff = setPool.filter((w) => w.difficulty === targetDiff && !used.has(w.id));
+          const unusedAny = setPool.filter((w) => !used.has(w.id));
+          const candidates = sameDiff.length > 0 ? sameDiff : (unusedAny.length > 0 ? unusedAny : setPool);
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          used.add(chosen.id);
+
+          built.push({
+            wordObj: chosen,
+            askType: pickAskType(tier, false),
+            fromReview: false
+          });
+        }
+
+        built = shuffle(built).slice(0, ROUND_SIZE);
+      }
+
+      state.inRound = true;
+      state.questions = built;
+      state.qIndex = 0;
+      state.roundStartScore = state.score;
+      state.roundStartFruits = state.basket.length;
+      state.roundStartGold = state.goldRewards.length;
+      state.roundMistakes = 0;
+      state.results = [];
+
+      setActiveView('game');
+      renderQuestion();
+    }
+
+    function pickDifficulty(tierId, idx, total) {
+      const progress = idx / Math.max(1, total);
+      const r = Math.random();
+      if (tierId === 'seed') return r < 0.75 ? 'low' : 'mid';
+      if (tierId === 'sprout') {
+        if (r < 0.4) return 'low';
+        if (r < 0.85) return 'mid';
+        return 'high';
+      }
+      if (tierId === 'fruit') {
+        if (r < 0.15) return 'low';
+        if (r < 0.55) return 'mid';
+        return 'high';
+      }
+      if (progress > 0.5 && r < 0.65) return 'high';
+      return r < 0.2 ? 'low' : r < 0.55 ? 'mid' : 'high';
+    }
+
+    function pickAskType(tier, isReview) {
+      if (state.mode === 'en-to-ko') return 'en-to-ko';
+      if (state.mode === 'ko-to-en-mcq') return 'ko-to-en-mcq';
+      if (state.mode === 'ko-to-en-spell') return 'ko-to-en-spell';
+
+      const r = Math.random();
+      if (tier.id === 'seed') return r < 0.75 ? 'en-to-ko' : 'ko-to-en-mcq';
+      if (tier.id === 'sprout') {
+        if (r < 0.45) return 'en-to-ko';
+        if (r < 0.82) return 'ko-to-en-mcq';
+        return 'ko-to-en-spell';
+      }
+      if (tier.id === 'fruit') {
+        if (r < 0.25) return 'en-to-ko';
+        if (r < 0.58) return 'ko-to-en-mcq';
+        return 'ko-to-en-spell';
+      }
+      if (isReview) return r < 0.6 ? 'ko-to-en-spell' : 'ko-to-en-mcq';
+      if (r < 0.2) return 'en-to-ko';
+      if (r < 0.52) return 'ko-to-en-mcq';
+      return 'ko-to-en-spell';
+    }
+
+    function renderQuestion() {
+      state.answered = false;
+      const q = state.questions[state.qIndex];
+      state.currentQ = q;
+      const tier = getTier(state.score);
+      const { wordObj, askType, fromReview } = q;
+
+      syncAllUi();
+
+      const sourceBadge = document.getElementById('q-source-badge');
+      if (fromReview) {
+        sourceBadge.textContent = '🔁 오답 복습 큐';
+        sourceBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800';
+      } else {
+        sourceBadge.textContent = `📚 세트 #${state.activeSet}`;
+        sourceBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800';
+      }
+
+      const modeBadge = document.getElementById('q-mode-badge');
+      if (askType === 'en-to-ko') {
+        modeBadge.textContent = '영 → 한 4지선다';
+      } else if (askType === 'ko-to-en-mcq') {
+        modeBadge.textContent = '한 → 영 4지선다';
+      } else {
+        modeBadge.textContent = '한 → 영 철자 (~3배 시간)';
+      }
+
+      const diffBadge = document.getElementById('q-diff-badge');
+      if (wordObj.difficulty === 'low') {
+        diffBadge.textContent = '하 (기초)';
+        diffBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-lime-100 text-lime-900';
+      } else if (wordObj.difficulty === 'high') {
+        diffBadge.textContent = '상 (심화)';
+        diffBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-100 text-purple-900';
+      } else {
+        diffBadge.textContent = '중 (중급)';
+        diffBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900';
+      }
+
+      const guideEl = document.getElementById('q-prompt-guide');
+      const mainEl = document.getElementById('q-prompt-main');
+      const hintBox = document.getElementById('q-hint-box');
+      const hintBtn = document.getElementById('btn-hint');
+
+      hintBox.classList.add('hidden');
+      hintBox.textContent = '';
+      hintBtn.disabled = false;
+
+      if (askType === 'en-to-ko') {
+        guideEl.textContent = '영어 단어에 알맞은 우리말 뜻을 고르세요. (키 1~4)';
+        mainEl.textContent = wordObj.word;
+      } else {
+        guideEl.textContent = askType === 'ko-to-en-spell'
+          ? '우리말 뜻에 해당하는 영어 철자를 입력하세요.'
+          : '우리말 뜻에 해당하는 영어 단어를 고르세요. (키 1~4)';
+        mainEl.textContent = wordObj.meaning;
+      }
+
+      document.getElementById('q-feedback').classList.add('hidden');
+      const mcqGrid = document.getElementById('q-mcq-grid');
+      const spellBox = document.getElementById('q-spell-box');
+
+      if (askType === 'ko-to-en-spell') {
+        mcqGrid.classList.add('hidden');
+        mcqGrid.innerHTML = '';
+        spellBox.classList.remove('hidden');
+
+        const input = document.getElementById('spell-input');
+        const submitBtn = document.getElementById('btn-spell-submit');
+        input.value = '';
+        input.className = 'flex-1 rounded-2xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none px-3.5 py-2 text-sm font-extrabold text-slate-900';
+        input.disabled = false;
+        submitBtn.disabled = false;
+        setTimeout(() => input.focus(), 40);
+
+        const extraTime = Math.max(0, wordObj.word.length - 4) * 3;
+        startTimer(tier.spellSeconds + extraTime);
+      } else {
+        spellBox.classList.add('hidden');
+        mcqGrid.classList.remove('hidden');
+        renderChoices(wordObj, askType);
+        startTimer(tier.mcqSeconds);
+      }
+    }
+
+    function renderChoices(targetWord, askType) {
+      const grid = document.getElementById('q-mcq-grid');
+      grid.innerHTML = '';
+
+      const setWords = state.sets[state.activeSet] || [];
+      const allWords = [];
+      for (let s = 1; s <= SET_COUNT; s++) {
+        for (const w of state.sets[s] || []) allWords.push(w);
+      }
+
+      const pool = shuffle([...setWords.filter((w) => w.id !== targetWord.id), ...allWords.filter((w) => w.id !== targetWord.id)]);
+      const correctText = askType === 'en-to-ko' ? targetWord.meaning : targetWord.word;
+      const seen = new Set([correctText.trim().toLowerCase()]);
+      const distractors = [];
+
+      for (const item of pool) {
+        const val = askType === 'en-to-ko' ? item.meaning : item.word;
+        const norm = val.trim().toLowerCase();
+        if (!seen.has(norm)) {
+          seen.add(norm);
+          distractors.push(val);
+          if (distractors.length === 3) break;
+        }
+      }
+
+      while (distractors.length < 3) {
+        distractors.push(askType === 'en-to-ko' ? `뜻 보기 ${distractors.length + 1}` : `option${distractors.length + 1}`);
+      }
+
+      const choices = shuffle([correctText, ...distractors]);
+      choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn w-full text-left px-3 py-2.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-2 cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-5 h-5 rounded-lg bg-slate-100 text-slate-700 font-black text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="break-words">${escapeHtml(choiceText)}</span>
+        `;
+        btn.addEventListener('click', () => selectMcqChoice(btn, choiceText, correctText));
+        grid.appendChild(btn);
+      });
+    }
+
+    function showHint() {
+      if (state.answered || !state.currentQ) return;
+      const { wordObj } = state.currentQ;
+      const first = wordObj.word.charAt(0).toUpperCase();
+      const last = wordObj.word.charAt(wordObj.word.length - 1).toLowerCase();
+      const hintBox = document.getElementById('q-hint-box');
+      hintBox.textContent = `💡 힌트: '${first}'로 시작하고 '${last}'로 끝나는 총 ${wordObj.word.length}글자 단어입니다.`;
+      hintBox.classList.remove('hidden');
+      document.getElementById('btn-hint').disabled = true;
+    }
+
+    // =========================================================================
+    // 타이머 제어
+    // =========================================================================
+    function startTimer(seconds) {
+      stopTimer();
+      state.timeTotal = seconds;
+      state.timeLeft = seconds;
+      updateTimerBar();
+
+      state.timerHandle = setInterval(() => {
+        if (state.answered) {
+          stopTimer();
+          return;
+        }
+        state.timeLeft -= 0.25;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateTimerBar();
+          stopTimer();
+          handleAnswer(false, '시간이 초과되었어요!');
+        } else {
+          updateTimerBar();
+        }
+      }, 250);
+    }
+
+    function stopTimer() {
+      if (state.timerHandle) {
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+      }
+    }
+
+    function updateTimerBar() {
+      const sec = Math.ceil(state.timeLeft);
+      const ratio = Math.max(0, Math.min(100, (state.timeLeft / Math.max(1, state.timeTotal)) * 100));
+      document.getElementById('game-timer-pill').textContent = `⏱️ ${sec}s`;
+      const bar = document.getElementById('game-timer-bar');
+      bar.style.width = `${ratio}%`;
+      if (ratio > 45) {
+        bar.className = 'h-full bg-emerald-500 transition-all duration-200';
+      } else if (ratio > 20) {
+        bar.className = 'h-full bg-amber-500 transition-all duration-200';
+      } else {
+        bar.className = 'h-full bg-rose-500 transition-all duration-200';
+      }
+    }
+
+    // =========================================================================
+    // 정답 제출 및 채점
+    // =========================================================================
+    function selectMcqChoice(btnEl, selectedText, correctText) {
+      if (state.answered) return;
+      stopTimer();
+
+      const buttons = Array.from(document.querySelectorAll('#q-mcq-grid button'));
+      buttons.forEach((b) => { b.disabled = true; });
+
+      const isCorrect = selectedText.trim() === correctText.trim();
+      buttons.forEach((b) => {
+        const spans = b.querySelectorAll('span');
+        const label = spans.length > 1 ? spans[1].textContent.trim() : '';
+        if (label === correctText.trim()) {
+          b.classList.remove('border-slate-200', 'bg-white');
+          b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+        } else if (b === btnEl && !isCorrect) {
+          b.classList.remove('border-slate-200', 'bg-white');
+          b.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900', 'animate-shake');
+        }
+      });
+
+      handleAnswer(isCorrect, isCorrect ? '정답!' : '오답');
+    }
+
+    function submitSpellAnswer() {
+      if (state.answered || !state.currentQ) return;
+      const input = document.getElementById('spell-input');
+      const typed = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!typed) {
+        showNotice('영어 철자를 입력한 뒤 제출해 주세요!', '⌨️', 'amber');
+        input.focus();
+        return;
+      }
+
+      stopTimer();
+      input.disabled = true;
+      document.getElementById('btn-spell-submit').disabled = true;
+
+      const answer = state.currentQ.wordObj.word.trim().toLowerCase().replace(/\s+/g, ' ');
+      const isCorrect = typed === answer;
+
+      if (isCorrect) {
+        input.classList.remove('border-slate-300');
+        input.classList.add('border-emerald-500', 'bg-emerald-50');
+      } else {
+        input.classList.remove('border-slate-300');
+        input.classList.add('border-rose-500', 'bg-rose-50', 'animate-shake');
+      }
+
+      handleAnswer(
+        isCorrect,
+        isCorrect ? '철자 정답!' : `입력 '${input.value.trim()}' · 정답 '${state.currentQ.wordObj.word}'`
+      );
+    }
+
+    function handleAnswer(isCorrect, headline) {
+      state.answered = true;
+      const beforeTier = getTier(state.score);
+      const { wordObj, askType, fromReview } = state.currentQ;
+
+      let earned = 0;
+      let subMsg = '';
+
+      if (isCorrect) {
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        const diffBonus = wordObj.difficulty === 'high' ? 8 : wordObj.difficulty === 'mid' ? 4 : 0;
+        const spellBonus = askType === 'ko-to-en-spell' ? 6 : 0;
+        const comboBonus = Math.min(20, (state.streak - 1) * 3);
+        earned = beforeTier.basePoints + diffBonus + spellBonus + comboBonus;
+        state.score += earned;
+
+        const gainedFruits = harvestByScore(state.score);
+        if (gainedFruits > 0) {
+          playTone('harvest');
+          subMsg = `+${earned}점 · 🧺 과일 +${gainedFruits}개 수확! (${state.streak}콤보)`;
+        } else {
+          playTone('correct');
+          subMsg = `+${earned}점 (${state.streak}콤보)`;
+        }
+      } else {
+        state.streak = 0;
+        state.roundMistakes += 1;
+        state.setMistakes[state.activeSet] = (state.setMistakes[state.activeSet] || 0) + 1;
+        playTone('wrong');
+        if (!state.wrongQueue.some((w) => w.id === wordObj.id)) {
+          state.wrongQueue.push(wordObj);
+        }
+        subMsg = `과일 감점 없음 · 세트 오답 ${getSetMistakeCount(state.activeSet)}회 기록`;
+      }
+
+      const afterTier = getTier(state.score);
+      if (afterTier.id !== beforeTier.id) {
+        subMsg += ` · 🎉 ${afterTier.icon} ${afterTier.name} 승급!`;
+      }
+
+      state.results.push({
+        wordObj,
+        askType,
+        isCorrect,
+        earned,
+        fromReview
+      });
+
+      syncAllUi();
+
+      const fb = document.getElementById('q-feedback');
+      const fbTitle = document.getElementById('fb-title');
+      const fbMeaning = document.getElementById('fb-meaning');
+      const fbSub = document.getElementById('fb-sub');
+      const nextBtn = document.getElementById('btn-next-q');
+
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-2.5 bg-emerald-50 border-emerald-300 animate-pop';
+        fbTitle.className = 'text-xs sm:text-sm font-black text-emerald-950';
+        fbTitle.textContent = `✅ ${headline}`;
+      } else {
+        fb.className = 'rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-2.5 bg-rose-50 border-rose-300 animate-pop';
+        fbTitle.className = 'text-xs sm:text-sm font-black text-rose-950';
+        fbTitle.textContent = `❌ ${headline}`;
+      }
+
+      fbMeaning.textContent = `${wordObj.word} — ${wordObj.meaning}`;
+      fbSub.textContent = subMsg;
+
+      const isLast = state.qIndex >= state.questions.length - 1;
+      nextBtn.textContent = isLast ? '수확 정산 ▶' : '다음 문제 ▶';
+    }
+
+    function nextQuestion() {
+      if (!state.answered) return;
+      if (state.qIndex < state.questions.length - 1) {
+        state.qIndex += 1;
+        renderQuestion();
+      } else {
+        finishRound();
+      }
+    }
+
+    // =========================================================================
+    // 10문제 라운드 종료 — 수확 정산 & 무오답(0오답) 퍼펙트 보상 지급
+    // =========================================================================
+    function finishRound() {
+      state.inRound = false;
+      stopTimer();
+
+      if (!state.completedSets.includes(state.activeSet)) {
+        state.completedSets.push(state.activeSet);
+        saveCompleted(STORAGE_KEY_DONE, state.completedSets);
+      }
+
+      const zeroRoundMistakes = state.roundMistakes === 0;
+      const zeroSetMistakes = getSetMistakeCount(state.activeSet) === 0;
+      let roundBonusScore = 0;
+      let awardedGoldFruit = null;
+      let awardedCrown = null;
+
+      if (zeroRoundMistakes) {
+        roundBonusScore += PERFECT_ROUND_BONUS;
+        const primaryFruit = FRUIT_CHOICES.find((f) => state.selectedFruits.includes(f.id)) || FRUIT_CHOICES[0];
+        awardedGoldFruit = {
+          type: 'gold-fruit',
+          name: `황금 ${primaryFruit.name} (세트 #${state.activeSet} 0오답)`,
+          emoji: '🌟',
+          setNum: state.activeSet
+        };
+        state.goldRewards.push(awardedGoldFruit);
+
+        if (zeroSetMistakes) {
+          roundBonusScore += PERFECT_SET_BONUS;
+          awardedCrown = {
+            type: 'crown',
+            name: `세트 #${state.activeSet} 퍼펙트 왕관`,
+            emoji: '👑',
+            setNum: state.activeSet
+          };
+          state.goldRewards.push(awardedCrown);
+
+          if (!state.perfectSets.includes(state.activeSet)) {
+            state.perfectSets.push(state.activeSet);
+            saveCompleted(STORAGE_KEY_PERFECT_SETS, state.perfectSets);
+          }
+        }
+
+        state.score += roundBonusScore;
+        harvestByScore(state.score);
+        playTone('perfect');
+      }
+
+      syncAllUi();
+
+      const total = state.results.length || ROUND_SIZE;
+      const correctList = state.results.filter((r) => r.isCorrect);
+      const wrongList = state.results.filter((r) => !r.isCorrect);
+      const accuracy = Math.round((correctList.length / total) * 100);
+      const gainedScore = Math.max(0, state.score - state.roundStartScore);
+      const gainedFruits = Math.max(0, state.basket.length - state.roundStartFruits);
+      const gainedGold = Math.max(0, state.goldRewards.length - state.roundStartGold);
+      const tier = getTier(state.score);
+
+      document.getElementById('rep-title').textContent = zeroRoundMistakes
+        ? `세트 #${state.activeSet} 0오답 퍼펙트 완주! 🌟`
+        : `세트 #${state.activeSet} 10문제 완주! 수확 결과 🎉`;
+
+      const tierBadge = document.getElementById('rep-tier-badge');
+      tierBadge.textContent = `현재 티어: ${tier.icon} ${tier.name}`;
+      tierBadge.className = `px-3 py-1.5 rounded-2xl border font-black text-xs sm:text-sm ${tier.badgeClass}`;
+
+      const perfBanner = document.getElementById('rep-perfect-banner');
+      if (zeroRoundMistakes) {
+        perfBanner.classList.remove('hidden');
+        if (zeroSetMistakes) {
+          document.getElementById('rep-perfect-title').textContent =
+            `👑 세트 #${state.activeSet} 퍼펙트 마스터 달성! (0오답 완주)`;
+          document.getElementById('rep-perfect-desc').textContent =
+            `라운드 0오답(+${PERFECT_ROUND_BONUS}점 · 황금 과일 🌟) + 세트 무오답 완주(+${PERFECT_SET_BONUS}점 · 퍼펙트 왕관 👑) 총 +${roundBonusScore}점 보상!`;
+          document.getElementById('rep-perfect-reward-pill').textContent = `🏅 +${roundBonusScore}점 · 🌟 + 👑`;
+        } else {
+          document.getElementById('rep-perfect-title').textContent =
+            `🌟 10문제 0오답 퍼펙트 수확 달성!`;
+          document.getElementById('rep-perfect-desc').textContent =
+            `한 번도 틀리지 않고 라운드를 완주해 황금 과일(🌟)과 퍼펙트 보너스 +${PERFECT_ROUND_BONUS}점을 수확했습니다!`;
+          document.getElementById('rep-perfect-reward-pill').textContent = `🏅 +${roundBonusScore}점 · 🌟`;
+        }
+      } else {
+        perfBanner.classList.add('hidden');
+      }
+
+      document.getElementById('rep-score').textContent = `${state.score}점`;
+      document.getElementById('rep-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('rep-fruits').textContent = `${state.basket.length}개 (🌟${state.goldRewards.length})`;
+      document.getElementById('rep-gain').textContent = `+${gainedScore}점`;
+      document.getElementById('rep-harvest-gain').textContent =
+        gainedGold > 0
+          ? `황금 보상 +${gainedGold}개 · 일반 과일 +${gainedFruits}개 수확!`
+          : gainedFruits > 0
+          ? `이번 라운드 일반 과일 +${gainedFruits}개 수확!`
+          : '30점마다 과일 · 0오답 완주 시 황금 보상';
+
+      const basketEl = document.getElementById('rep-basket-list');
+      if (state.basket.length === 0 && state.goldRewards.length === 0) {
+        basketEl.innerHTML = '<span class="text-xs text-slate-400">아직 수확된 과일이 없습니다.</span>';
+      } else {
+        const goldBadges = state.goldRewards
+          .map((g) => `<span title="${escapeHtml(g.name)}" class="inline-flex items-center px-1.5 py-0.5 rounded-xl bg-amber-100 border border-amber-300 leading-none">${g.emoji}</span>`)
+          .join('');
+        const fruitBadges = state.basket
+          .map((f) => `<span title="${escapeHtml(f.name)}" class="leading-none">${f.emoji}</span>`)
+          .join('');
+        basketEl.innerHTML = goldBadges + fruitBadges;
+      }
+
+      document.getElementById('rep-correct-count').textContent = `${correctList.length}개`;
+      const correctUl = document.getElementById('rep-correct-list');
+      correctUl.innerHTML = correctList.length === 0
+        ? '<li class="text-slate-400">맞힌 단어가 없습니다.</li>'
+        : correctList.map((item) => `
+            <li class="bg-white rounded-xl px-2.5 py-1.5 border border-emerald-200/80 flex items-center justify-between gap-2">
+              <div class="truncate">
+                <span class="font-black text-slate-900">${escapeHtml(item.wordObj.word)}</span>
+                <span class="text-slate-600 ml-1">${escapeHtml(item.wordObj.meaning)}</span>
+              </div>
+              <span class="text-[11px] font-extrabold text-emerald-700 shrink-0">+${item.earned}점</span>
+            </li>
+          `).join('');
+
+      document.getElementById('rep-wrong-count').textContent = `${wrongList.length}개`;
+      const wrongUl = document.getElementById('rep-wrong-list');
+      wrongUl.innerHTML = wrongList.length === 0
+        ? '<li class="text-amber-900 font-extrabold">0오답! 한 문제도 틀리지 않았어요 🌟</li>'
+        : wrongList.map((item) => `
+            <li class="bg-white rounded-xl px-2.5 py-1.5 border border-rose-200/80 flex items-center justify-between gap-2">
+              <div class="truncate">
+                <span class="font-black text-slate-900">${escapeHtml(item.wordObj.word)}</span>
+                <span class="text-slate-600 ml-1">${escapeHtml(item.wordObj.meaning)}</span>
+              </div>
+              <span class="text-[11px] font-extrabold text-rose-700 shrink-0">${diffLabel(item.wordObj.difficulty)}</span>
+            </li>
+          `).join('');
+
+      document.getElementById('btn-retry-wrong').disabled = wrongList.length === 0 && state.wrongQueue.length === 0;
+      setActiveView('report');
+    }
+
+    // =========================================================================
+    // 상태 동기화
+    // =========================================================================
+    function syncAllUi() {
+      renderLeftSidebar();
+      renderSetupView();
+
+      const tier = getTier(state.score);
+      document.getElementById('game-set-pill').textContent = `세트 #${state.activeSet}`;
+      document.getElementById('game-score-pill').textContent = `${state.score}점`;
+      const tierPill = document.getElementById('game-tier-pill');
+      tierPill.textContent = `${tier.icon} ${tier.name}`;
+      tierPill.className = `px-2 py-0.5 rounded-xl text-xs font-extrabold border ${tier.badgeClass}`;
+      document.getElementById('game-streak-pill').textContent = `🔥 ${state.streak}콤보`;
+
+      const nomissPill = document.getElementById('game-nomiss-pill');
+      const setMistakes = getSetMistakeCount(state.activeSet);
+      if (state.roundMistakes === 0 && setMistakes === 0) {
+        nomissPill.textContent = '👑 세트 0오답 유지중';
+        nomissPill.className = 'px-2 py-0.5 rounded-xl text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300';
+      } else if (state.roundMistakes === 0) {
+        nomissPill.textContent = '🌟 라운드 0오답 유지중';
+        nomissPill.className = 'px-2 py-0.5 rounded-xl text-[11px] font-extrabold bg-yellow-100 text-yellow-950 border border-yellow-300';
+      } else {
+        nomissPill.textContent = `라운드 오답 ${state.roundMistakes}회`;
+        nomissPill.className = 'px-2 py-0.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      }
+
+      const step = Math.min(ROUND_SIZE, state.qIndex + 1);
+      document.getElementById('game-progress-text').textContent = `${step} / ${ROUND_SIZE}`;
+      document.getElementById('game-progress-bar').style.width = `${(step / ROUND_SIZE) * 100}%`;
+
+      const rem = state.score % POINTS_PER_FRUIT;
+      const toFruit = rem === 0 && state.score > 0 ? 0 : POINTS_PER_FRUIT - rem;
+      document.getElementById('q-fruit-next-text').textContent =
+        `다음 과일까지 ${toFruit}점 · 과일 ${state.basket.length} · 황금 ${state.goldRewards.length}`;
+    }
+
+    // =========================================================================
+    // 단어장 모달 (필터 · 추가 · 삭제 · 초기화 + localStorage 저장)
+    // =========================================================================
+    function openWordbook() {
+      state.wbFilter = 'all';
+      document.getElementById('wb-set-label').textContent = `세트 #${state.activeSet}`;
+      document.getElementById('wb-msg').textContent = '';
+      paintWbFilterButtons();
+      paintWbTable();
+      document.getElementById('modal-wordbook').classList.remove('hidden');
+    }
+
+    function closeWordbook() {
+      document.getElementById('modal-wordbook').classList.add('hidden');
+    }
+
+    function setWbFilter(lvl) {
+      state.wbFilter = lvl;
+      paintWbFilterButtons();
+      paintWbTable();
+    }
+
+    function paintWbFilterButtons() {
+      ['all', 'low', 'mid', 'high'].forEach((lvl) => {
+        const btn = document.getElementById(`wb-filter-${lvl}`);
+        if (!btn) return;
+        const active = state.wbFilter === lvl;
+        if (lvl === 'all') {
+          btn.className = active
+            ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer'
+            : 'px-3 py-1 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+        } else if (lvl === 'low') {
+          btn.className = active
+            ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-lime-600 text-white cursor-pointer'
+            : 'px-3 py-1 rounded-xl text-xs font-extrabold bg-lime-100 text-lime-900 hover:bg-lime-200 cursor-pointer';
+        } else if (lvl === 'mid') {
+          btn.className = active
+            ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-600 text-white cursor-pointer'
+            : 'px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer';
+        } else {
+          btn.className = active
+            ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-purple-600 text-white cursor-pointer'
+            : 'px-3 py-1 rounded-xl text-xs font-extrabold bg-purple-100 text-purple-900 hover:bg-purple-200 cursor-pointer';
+        }
+      });
+    }
+
+    function paintWbTable() {
+      const tbody = document.getElementById('wb-tbody');
+      const words = state.sets[state.activeSet] || [];
+      const list = state.wbFilter === 'all' ? words : words.filter((w) => w.difficulty === state.wbFilter);
+
+      document.getElementById('wb-count-label').textContent = `${list.length}단어 (세트 총 ${words.length}단어)`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">표시할 단어가 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((w) => {
+        const badgeClass = w.difficulty === 'low'
+          ? 'bg-lime-100 text-lime-900'
+          : w.difficulty === 'high'
+          ? 'bg-purple-100 text-purple-900'
+          : 'bg-emerald-100 text-emerald-900';
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${badgeClass}">${diffLabel(w.difficulty)}</span>
+            </td>
+            <td class="py-2 px-3 font-black text-slate-900">${escapeHtml(w.word)}</td>
+            <td class="py-2 px-3 text-slate-700">${escapeHtml(w.meaning)}</td>
+            <td class="py-2 px-3 text-right">
+              <button
+                type="button"
+                onclick="deleteWordFromCurrentSet('${escapeJs(w.id)}')"
+                class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer"
+              >
+                삭제
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addWordToCurrentSet(e) {
+      e.preventDefault();
+      const enEl = document.getElementById('wb-input-en');
+      const koEl = document.getElementById('wb-input-ko');
+      const diffEl = document.getElementById('wb-input-diff');
+      const msgEl = document.getElementById('wb-msg');
+
+      const word = enEl.value.trim();
+      const meaning = koEl.value.trim();
+      const difficulty = diffEl.value;
+
+      if (!word || !meaning) {
+        msgEl.className = 'text-xs font-bold text-rose-600 min-h-[16px]';
+        msgEl.textContent = '영어 단어와 우리말 뜻을 모두 입력해 주세요.';
+        return;
+      }
+
+      state.sets[state.activeSet].unshift({
+        id: `custom-${state.activeSet}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        word,
+        meaning,
+        difficulty
+      });
+      saveSets();
+      syncAllUi();
+
+      enEl.value = '';
+      koEl.value = '';
+      enEl.focus();
+
+      msgEl.className = 'text-xs font-bold text-emerald-700 min-h-[16px]';
+      msgEl.textContent = `'${word}' (${meaning}) 단어가 세트 #${state.activeSet}에 추가되었습니다.`;
+      paintWbTable();
+    }
+
+    function deleteWordFromCurrentSet(wordId) {
+      const list = state.sets[state.activeSet] || [];
+      const msgEl = document.getElementById('wb-msg');
+      if (list.length <= 10) {
+        msgEl.className = 'text-xs font-bold text-amber-700 min-h-[16px]';
+        msgEl.textContent = '퀴즈 진행을 위해 세트당 최소 10개 이상의 단어를 유지해 주세요.';
+        return;
+      }
+      state.sets[state.activeSet] = list.filter((w) => w.id !== wordId);
+      saveSets();
+      syncAllUi();
+      paintWbTable();
+    }
+
+    function resetCurrentSetToDefault() {
+      state.sets[state.activeSet] = (DEFAULT_SETS[state.activeSet] || []).map((w) => ({ ...w }));
+      saveSets();
+      syncAllUi();
+      const msgEl = document.getElementById('wb-msg');
+      msgEl.className = 'text-xs font-bold text-indigo-700 min-h-[16px]';
+      msgEl.textContent = `세트 #${state.activeSet}이 기본 60단어(하20·중20·상20)로 초기화되었습니다.`;
+      paintWbTable();
+    }
+
+    // =========================================================================
+    // 결과 내보내기 (텍스트 복사 & 파일 저장)
+    // =========================================================================
+    function buildExportReportText() {
+      const tier = getTier(state.score);
+      const fruitSummary = state.basket.map((f) => f.emoji).join(' ') || '없음';
+      const goldSummary = state.goldRewards.map((g) => `${g.emoji}(${g.name})`).join(', ') || '없음';
+      const chosenFruitNames = FRUIT_CHOICES
+        .filter((f) => state.selectedFruits.includes(f.id))
+        .map((f) => f.name)
+        .join(', ');
+
+      const lines = [
+        '[중3 영단어 과일 수확 챌린지 — 학습 결과]',
+        `작성 시각: ${new Date().toLocaleString('ko-KR')}`,
+        `현재 세트: 세트 #${state.activeSet} (현재 세트 오답: ${getSetMistakeCount(state.activeSet)}회)`,
+        `누적 점수: ${state.score}점 | 현재 티어: ${tier.name} (${tier.icon})`,
+        `최고 연속 정답: ${state.bestStreak}콤보`,
+        `선택 과일: ${chosenFruitNames} | 일반 과일: ${state.basket.length}개 (${fruitSummary})`,
+        `퍼펙트(0오답) 보상: ${state.goldRewards.length}개 (${goldSummary})`,
+        `완주 세트(${state.completedSets.length}/${SET_COUNT}): ${state.completedSets.length ? state.completedSets.join(', ') : '없음'}`,
+        `퍼펙트 세트(${state.perfectSets.length}/${SET_COUNT}): ${state.perfectSets.length ? state.perfectSets.join(', ') : '없음'}`
+      ];
+
+      if (state.results.length > 0) {
+        const correct = state.results.filter((r) => r.isCorrect);
+        const wrong = state.results.filter((r) => !r.isCorrect);
+        const acc = Math.round((correct.length / state.results.length) * 100);
+        lines.push('');
+        lines.push(`[최근 10문제 라운드 기록 · 정답률 ${acc}% · 라운드 오답 ${state.roundMistakes}회]`);
+        lines.push(`- 맞힌 단어 (${correct.length}개): ${correct.map((c) => `${c.wordObj.word}(${c.wordObj.meaning})`).join(', ') || '없음'}`);
+        lines.push(`- 틀린 단어 (${wrong.length}개): ${wrong.map((w) => `${w.wordObj.word}(${w.wordObj.meaning})`).join(', ') || '없음'}`);
+      }
+
+      return lines.join('\n');
+    }
+
+    function openExportModal() {
+      document.getElementById('export-textarea').value = buildExportReportText();
+      document.getElementById('export-status').textContent = '';
+      document.getElementById('modal-export').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('modal-export').classList.add('hidden');
+    }
+
+    function copyExportText() {
+      const textarea = document.getElementById('export-textarea');
+      const statusEl = document.getElementById('export-status');
+      textarea.focus();
+      textarea.select();
+      try {
+        const ok = document.execCommand('copy');
+        statusEl.textContent = ok ? '클립보드에 복사되었습니다!' : '텍스트를 선택해 복사해 주세요.';
+      } catch (err) {
+        statusEl.textContent = '텍스트를 선택해 복사해 주세요.';
+      }
+    }
+
+    function downloadExportFile() {
+      const text = buildExportReportText();
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `중3_영단어_수확결과_세트${state.activeSet}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      document.getElementById('export-status').textContent = '파일 저장을 시작했습니다.';
+    }
+
+    // =========================================================================
+    // 유틸리티 & 키보드 단축키 (1~4 보기, Enter 제출/다음, Space 다음)
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function diffLabel(diff) {
+      if (diff === 'low') return '하';
+      if (diff === 'high') return '상';
+      return '중';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const wbOpen = !document.getElementById('modal-wordbook').classList.contains('hidden');
+      const expOpen = !document.getElementById('modal-export').classList.contains('hidden');
+
+      if (e.key === 'Escape') {
+        if (wbOpen) closeWordbook();
+        if (expOpen) closeExportModal();
+        return;
+      }
+
+      if (!state.inRound || wbOpen || expOpen) return;
+
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      const isInputFocused = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+
+      if (!state.answered && !isInputFocused && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const buttons = document.querySelectorAll('#q-mcq-grid button:not(:disabled)');
+        if (buttons[idx]) {
+          e.preventDefault();
+          buttons[idx].click();
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        if (!state.answered) {
+          if (state.currentQ && state.currentQ.askType === 'ko-to-en-spell') {
+            e.preventDefault();
+            submitSpellAnswer();
+          }
+        } else {
+          e.preventDefault();
+          nextQuestion();
+        }
+        return;
+      }
+
+      if (e.key === ' ' && state.answered && !isInputFocused) {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAllUi();
+      setActiveView('setup');
+    });
+  </script>
+</body>
+</html>
