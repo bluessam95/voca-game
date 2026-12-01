@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중3 영단어 과일 수확 챌린지</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --font-kr: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      font-family: var(--font-kr);
+      background:
+        radial-gradient(circle at 6% 8%, rgba(251, 191, 36, 0.16), transparent 34%),
+        radial-gradient(circle at 94% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(5px); }
+      75% { opacity: 1; transform: scale(1.02) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    .anim-pop { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-shake { animation: shakeX 0.34s ease-in-out; }
+    .anim-gold { animation: pulseGold 1.8s infinite; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Vocabulary & Set Data (23 Sets, 908 Words)
+    // Rule: Verbs stay in base form; -ing/-ed participles appear when used as adjectives.
+    // Rule: Nouns use singular forms only.
+    // Rule: Each word appears at most 3 times within a single set.
+    // =========================================================================
+    const V = [["employee","직원",0],["society","사회",0],["challenge","도전, 도전하다",0],["principle","원칙, 원리",0],["task","과제, 일",0],["failure","실패",0],["extraordinary","비범한, 놀라운",0],["defend","방어하다",0],["initiative","주도권, 계획",0],["analysis","분석",0],["honest","정직한",0],["calculate","계산하다",0],["distance","거리",0],["opportunity","기회",0],["affect","영향을 미치다",0],["reality","현실",0],["manage","관리하다, 해내다",0],["charity","자선, 자선 단체",0],["equipment","장비",0],["responsibility","책임",0],["advance","전진하다, 발전",0],["disadvantage","단점",0],["cause","원인, 일으키다",0],["suitable","적합한",0],["inspire","영감을 주다",0],["adapt","적응하다",0],["refer","언급하다, 참조하다",0],["explain","설명하다",0],["rapid","빠른",0],["election","선거",0],["limit","한계, 제한하다",0],["leisure","여가",0],["accompany","동행하다",0],["discussion","토론, 논의",0],["attract","끌어들이다, 매혹하다",0],["opinion","의견",0],["resource","자원, 자료",0],["annual","매년의, 연간의",0],["injury","부상",0],["characteristic","특징, 특징적인",0],["attention","주의, 관심",0],["multiple","다수의, 배수",0],["experiment","실험, 실험하다",0],["routine","일상, 일과",0],["creative","창의적인",0],["pressure","압력, 압박",0],["precise","정확한",0],["assume","가정하다, 추정하다",0],["provide","제공하다",0],["document","문서, 기록하다",0],["practical","실용적인",0],["advantage","장점, 이점",0],["element","요소, 원소",0],["employ","고용하다, 사용하다",0],["produce","생산하다, 만들다",0],["organize","조직하다, 정리하다",0],["temporary","일시적인",0],["conflict","갈등, 충돌",0],["freedom","자유",0],["wonder","궁금해하다, 경이",0],["brief","짧은, 간단한",0],["standard","기준, 표준",0],["achieve","성취하다",0],["additional","추가의",0],["capacity","능력, 용량",0],["quality","질, 품질",0],["theory","이론",0],["strength","힘, 강점",0],["obvious","명백한",0],["complex","복잡한, 복합 건물",0],["apparent","분명한, 겉보기의",0],["waste","낭비하다, 쓰레기",0],["interrupt","방해하다, 중단시키다",0],["leadership","지도력",0],["anxious","걱정하는, 불안한",0],["absence","부재, 결석",0],["trend","경향, 추세",0],["tend","~하는 경향이 있다",0],["disappoint","실망시키다",0],["knowledge","지식",0],["represent","대표하다, 나타내다",0],["direction","방향, 지시",0],["attitude","태도",0],["relevant","관련 있는, 적절한",0],["commit","저지르다, 전념하다",0],["current","현재의, 흐름",0],["eventually","결국",0],["neighborhood","이웃, 동네",0],["context","맥락, 문맥",0],["circumstance","상황, 환경",0],["desire","바라다, 욕구",0],["arrange","정리하다, 준비하다",0],["prevent","막다, 예방하다",0],["doubt","의심하다, 의심",0],["role","역할",0],["gradually","점차",0],["habit","습관",0],["government","정부",0],["athlete","운동선수",0],["consider","고려하다",0],["solve","해결하다",0],["mental","정신의",0],["sense","감각, 의미",0],["candidate","후보자",0],["competition","경쟁, 대회",0],["difference","차이",0],["focus","집중하다, 초점",0],["previous","이전의",0],["direct","직접적인, 지시하다",0],["recommend","추천하다",0],["importance","중요성",0],["constant","끊임없는, 일정한",0],["aspect","측면, 양상",0],["prove","증명하다",0],["overall","전반적인, 전반적으로",0],["exact","정확한",0],["intend","의도하다",0],["complain","불평하다",0],["figure","수치, 인물",0],["wisdom","지혜",0],["perspective","관점, 시각",0],["minority","소수, 소수 집단",0],["critical","비판적인, 중요한",0],["education","교육",0],["delay","지연시키다, 지연",0],["disaster","재난, 참사",0],["wise","현명한",0],["transportation","교통, 수송",0],["device","장치, 기기",0],["beneficial","유익한",0],["contain","포함하다",0],["instance","사례, 경우",0],["patience","인내",0],["career","직업, 경력",0],["admire","존경하다, 감탄하다",0],["amaze","놀라게 하다",0],["progress","진전, 진행하다",0],["feature","특징, 특집으로 다루다",0],["development","발전, 개발",0],["predict","예측하다",0],["satisfy","만족시키다",0],["equal","동등한, 같다",0],["authority","권위, 당국",0],["basis","기초, 근거",0],["environment","환경",0],["damage","손상, 손상시키다",0],["culture","문화",0],["avoid","피하다",0],["amount","양, 총액",0],["encourage","격려하다, 장려하다",0],["replace","대체하다",0],["traditional","전통적인",0],["curious","호기심이 많은",0],["demand","요구하다, 수요",0],["appearance","외모, 출현",0],["identify","확인하다, 식별하다",0],["particular","특정한, 특별한",0],["research","연구, 조사하다",0],["excellent","훌륭한",0],["comment","논평, 논평하다",0],["burden","부담, 짐",0],["conclusion","결론",0],["agency","기관, 대리점",0],["technology","기술",0],["expression","표현, 표정",0],["influence","영향, 영향을 미치다",0],["aim","목표, 목표로 하다",0],["average","평균, 평균의",0],["emphasize","강조하다",0],["contribute","기여하다",0],["analyze","분석하다",0],["concentrate","집중하다",0],["prefer","선호하다",0],["interaction","상호작용",0],["performance","수행, 공연",0],["similar","비슷한",0],["function","기능, 작동하다",0],["background","배경",0],["responsible","책임이 있는",0],["proper","적절한, 올바른",0],["conduct","수행하다, 행동",0],["instruction","지시, 설명",0],["expand","확장하다",0],["capable","~할 수 있는",0],["evidence","증거",0],["belong","속하다",0],["citizen","시민",0],["adventure","모험",0],["community","지역 사회, 공동체",0],["method","방법",0],["compete","경쟁하다",0],["relationship","관계",0],["measure","측정하다, 조치",0],["unusual","특이한",0],["difficulty","어려움",0],["technical","기술적인",0],["anxiety","불안",0],["negative","부정적인",0],["assistance","도움, 지원",0],["convenient","편리한",0],["exchange","교환하다, 교환",0],["announce","발표하다",0],["support","지원하다, 지지",0],["original","원래의, 독창적인",0],["introduce","소개하다, 도입하다",0],["consequence","결과",0],["argue","주장하다, 논쟁하다",0],["determine","결정하다, 알아내다",0],["emotion","감정",0],["serious","심각한, 진지한",0],["recognize","알아보다, 인정하다",0],["creativity","창의성",0],["reflect","반영하다, 숙고하다",0],["achievement","성취, 업적",0],["approach","접근하다, 접근법",0],["quantity","양, 수량",0],["occasion","때, 경우",0],["access","접근, 접근하다",0],["patient","환자, 참을성 있는",0],["crisis","위기",0],["ordinary","평범한",0],["distinguish","구별하다",0],["disagree","동의하지 않다",0],["remind","상기시키다",0],["define","정의하다",0],["protect","보호하다",0],["campaign","운동, 캠페인",0],["describe","묘사하다",0],["complete","완성하다, 완전한",0],["raise","올리다, 기르다",0],["passion","열정",0],["decrease","감소하다, 감소",0],["social","사회적인",0],["insist","주장하다, 고집하다",0],["estimate","추정하다, 추정치",0],["review","검토하다, 복습",0],["debate","토론, 토론하다",0],["confidence","자신감, 신뢰",0],["consume","소비하다",0],["ancestor","조상",0],["promote","촉진하다, 승진시키다",0],["misunderstand","오해하다",0],["concern","걱정, 관심",0],["belief","믿음, 신념",0],["useful","유용한",0],["budget","예산",0],["confuse","혼란스럽게 하다",0],["content","내용, 만족하는",0],["healthy","건강한",0],["abstract","추상적인",0],["generous","관대한",0],["enable","가능하게 하다",0],["furthermore","게다가",0],["capture","붙잡다, 포착하다",0],["develop","발전시키다, 개발하다",0],["discover","발견하다",0],["alternative","대안, 대체의",0],["apologize","사과하다",0],["indicate","나타내다, 가리키다",0],["assist","돕다",0],["response","응답, 반응",0],["source","출처, 원천",0],["climate","기후",0],["persuade","설득하다",0],["energy","에너지, 활력",0],["meaningful","의미 있는",0],["remain","남다, 계속 ~이다",0],["demonstrate","보여 주다, 입증하다",0],["intention","의도",0],["blame","비난하다, 책임",0],["exist","존재하다",0],["appreciate","감사하다, 진가를 알아보다",0],["technique","기술, 기법",0],["immediate","즉각적인",0],["audience","청중, 관객",0],["global","세계적인",0],["realize","깨닫다, 실현하다",0],["available","이용 가능한",0],["reliable","믿을 만한",0],["structure","구조, 구성하다",0],["abroad","해외에, 해외로",0],["benefit","이익, 혜택",0],["specific","구체적인, 특정한",0],["potential","잠재력, 잠재적인",0],["legal","법률의, 합법적인",0],["afford","~할 여유가 있다",0],["attempt","시도하다, 시도",0],["construct","건설하다",0],["collect","모으다",0],["apply","신청하다, 적용하다",0],["successful","성공적인",0],["typical","전형적인",0],["abandon","버리다, 포기하다",0],["approve","승인하다, 찬성하다",0],["academic","학업의, 학문적인",0],["symbol","상징",0],["balance","균형, 균형을 잡다",0],["examine","조사하다, 검사하다",0],["claim","주장하다, 주장",0],["argument","주장, 논쟁",0],["effort","노력",0],["remove","제거하다",0],["convince","납득시키다, 확신시키다",0],["ancient","고대의",0],["prepare","준비하다",0],["remarkable","놀라운, 주목할 만한",0],["celebrate","축하하다",0],["flexible","융통성 있는",0],["skill","기술, 능력",0],["independent","독립적인",0],["extend","연장하다, 확장하다",0],["survive","살아남다",0],["personality","성격, 개성",0],["despite","~에도 불구하고",0],["decision","결정",0],["adopt","채택하다, 입양하다",0],["service","서비스, 봉사",0],["express","표현하다",0],["identity","정체성, 신원",0],["impression","인상",0],["fundamental","근본적인, 기본적인",0],["harmful","해로운",0],["contrast","대조, 대조하다",0],["combine","결합하다",0],["donate","기부하다",0],["heritage","유산, 전통",0],["reaction","반응",0],["therefore","그러므로",0],["modern","현대의",0],["behavior","행동",0],["admit","인정하다, 입장시키다",0],["absolute","절대적인, 완전한",0],["cooperate","협력하다",0],["decline","감소하다, 거절하다",0],["comfortable","편안한",0],["explore","탐험하다, 탐구하다",0],["priority","우선순위",0],["reduce","줄이다",0],["illegal","불법의",0],["wealth","부, 재산",0],["unique","독특한",0],["deny","부인하다, 거부하다",0],["establish","설립하다, 확립하다",0],["issue","문제, 쟁점",0],["statement","진술, 성명",0],["international","국제적인",0],["purpose","목적",0],["professional","전문가, 전문적인",0],["foreign","외국의",0],["participate","참여하다",0],["attend","참석하다, 돌보다",0],["condition","상태, 조건",0],["guarantee","보장하다, 보증",0],["section","부분, 구역",0],["generation","세대",0],["expert","전문가, 전문적인",0],["variety","다양성, 종류",0],["volunteer","자원봉사자, 자원하다",0],["process","과정, 처리하다",0],["inform","알리다",0],["allow","허락하다",0],["attraction","매력, 명소",0],["view","관점, 보다",0],["local","지역의",0],["result","결과, 결과가 되다",0],["individual","개인, 개별적인",0],["solution","해결책, 용액",0],["growth","성장",0],["lack","부족, 부족하다",0],["value","가치, 소중히 여기다",0],["continue","계속하다",0],["initial","처음의, 초기의",0],["strategy","전략",0],["suggest","제안하다, 암시하다",0],["various","다양한",0],["impact","영향, 충격",0],["experience","경험, 경험하다",0],["atmosphere","대기, 분위기",0],["ignore","무시하다",0],["invention","발명",0],["media","매체",0],["essential","필수적인",0],["approval","승인, 찬성",0],["expense","비용",0],["frequently","자주",0],["dramatic","극적인",0],["effective","효과적인",0],["reasonable","합리적인",0],["actual","실제의",0],["depend","의존하다, 달려 있다",0],["majority","대다수",0],["recover","회복하다, 되찾다",0],["realistic","현실적인",0],["physical","신체의, 물리적인",0],["aware","알고 있는",0],["formal","공식적인, 격식 있는",0],["system","체계, 시스템",0],["declare","선언하다",0],["intelligence","지능",0],["involve","포함하다, 관련시키다",0],["appropriate","적절한",0],["disappear","사라지다",0],["regular","규칙적인, 정기적인",0],["appear","나타나다, ~인 것 같다",0],["personal","개인적인",0],["willing","기꺼이 하는",0],["require","요구하다, 필요로 하다",0],["emergency","비상사태",0],["divide","나누다",0],["discovery","발견",0],["contact","연락하다, 접촉",0],["escape","탈출하다, 탈출",0],["compare","비교하다",0],["deserve","~할 가치가 있다",0],["project","과제, 계획",0],["understanding","이해",0],["property","재산, 특성",0],["absorb","흡수하다, 몰두하다",0],["financial","재정의, 금융의",0],["arise","발생하다, 일어나다",0],["survey","설문 조사, 조사하다",0],["decade","10년",0],["associate","연관 짓다, 동료",0],["application","신청, 응용",0],["option","선택권, 선택 사항",0],["ability","능력",0],["connect","연결하다",0],["extent","정도, 범위",0],["medical","의학의",0],["select","선택하다",0],["respect","존중하다, 존중",0],["historical","역사적인",0],["scientific","과학의",0],["sensitive","민감한",0],["rely","의지하다",0],["transfer","옮기다, 이동",0],["interpret","해석하다, 통역하다",0],["literature","문학",0],["situation","상황",0],["expectation","기대",0],["investigate","조사하다",0],["outcome","결과",0],["necessary","필요한",0],["concept","개념",0],["artificial","인공의",0],["valuable","가치 있는",0],["possibility","가능성",0],["improve","향상시키다",0],["imagination","상상력",0],["detail","세부 사항",0],["attach","붙이다, 첨부하다",0],["differentiate","구별하다, 차별화하다",1],["collaborate","협력하다",1],["reliability","신뢰성",1],["excessive","지나친",1],["undergo","겪다, 경험하다",1],["category","범주, 부류",1],["integrity","진실성, 완전성",1],["originate","비롯되다, 고안하다",1],["compassion","연민, 동정심",1],["proportion","비율, 균형",1],["reconsider","재고하다",1],["negotiation","협상",1],["accord","일치하다, 합의",1],["commodity","상품, 물품",1],["transparency","투명성",1],["anticipate","예상하다, 기대하다",1],["analytical","분석적인",1],["underestimate","과소평가하다",1],["execute","실행하다, 처형하다",1],["ensure","보장하다, 확실히 하다",1],["attribute","특성, ~의 탓으로 돌리다",1],["circulate","순환하다, 유포하다",1],["assessment","평가",1],["accountable","책임이 있는",1],["commence","시작하다",1],["incentive","장려책, 동기",1],["sociological","사회학의",1],["inevitable","불가피한",1],["variation","변화, 변형",1],["notion","개념, 생각",1],["ambiguous","모호한",1],["adolescent","청소년",1],["comprise","구성하다, 포함하다",1],["formulate","공식화하다, 만들어 내다",1],["endurance","인내, 지구력",1],["intellectual","지적인, 지식인",1],["exceed","초과하다",1],["intervention","개입, 중재",1],["desperate","절박한, 필사적인",1],["chronological","연대순의",1],["accuracy","정확성",1],["reveal","드러내다, 밝히다",1],["plausible","그럴듯한",1],["resilience","회복력, 탄력성",1],["specification","명세, 구체적 설명",1],["monitor","감시하다, 화면",1],["carbon","탄소",1],["denote","나타내다, 의미하다",1],["accommodate","수용하다, 편의를 제공하다",1],["discrepancy","불일치, 차이",1],["deviation","일탈, 편차",1],["exposure","노출, 폭로",1],["entrepreneur","기업가",1],["administration","행정, 관리",1],["constraint","제약, 제한",1],["visualization","시각화",1],["disproportionate","불균형한",1],["scenario","시나리오, 상황",1],["clarity","명확성",1],["innovation","혁신",1],["classify","분류하다",1],["competence","능력, 역량",1],["dedicate","바치다, 전념하다",1],["derivative","파생된, 파생어",1],["adjust","조정하다, 적응하다",1],["exhibit","전시하다, 보여 주다",1],["currency","통화, 화폐",1],["elaborate","정교한, 상세히 설명하다",1],["objective","목표, 객관적인",1],["conceive","생각해 내다, 임신하다",1],["derive","얻다, 유래하다",1],["collective","집단의, 공동의",1],["facilitate","촉진하다, 쉽게 하다",1],["disposition","성향, 배치",1],["contend","주장하다, 경쟁하다",1],["virtually","사실상, 거의",1],["constitute","구성하다, 설립하다",1],["contradict","반박하다, 모순되다",1],["ethics","윤리, 윤리학",1],["dominant","지배적인, 우세한",1],["compulsory","의무적인",1],["restrain","억제하다",1],["assignment","과제, 임무",1],["correlation","상관관계",1],["demographic","인구 통계의",1],["descendant","후손",1],["advocate","옹호하다, 옹호자",1],["diagnose","진단하다",1],["phenomenon","현상",1],["infrastructure","기반 시설",1],["entity","실체, 독립체",1],["designate","지정하다",1],["condemn","비난하다, 선고하다",1],["coincidence","우연의 일치",1],["ambassador","대사",1],["empathy","공감",1],["fluctuate","변동하다",1],["hierarchy","위계, 계층",1],["clarify","명확히 하다",1],["validity","타당성, 유효성",1],["moderation","절제, 완화",1],["emerge","나타나다, 드러나다",1],["rational","합리적인",1],["resolution","해결, 결심",1],["sufficient","충분한",1],["commemorate","기념하다",1],["deficiency","결핍, 부족",1],["participatory","참여의",1],["underlying","근본적인, 아래에 있는",1],["legitimate","합법적인, 정당한",1],["civilization","문명",1],["enforce","시행하다, 강요하다",1],["deprive","빼앗다, 박탈하다",1],["discriminate","차별하다, 구별하다",1],["coordinate","조정하다, 좌표",1],["desirable","바람직한",1],["dominance","지배, 우세",1],["variable","변수, 변하기 쉬운",1],["bias","편견, 편향",1],["conception","개념, 구상",1],["compensate","보상하다",1],["feasible","실현 가능한",1],["manipulate","조작하다, 다루다",1],["sustainable","지속 가능한",1],["architecture","건축, 건축학",1],["contemplate","숙고하다, 응시하다",1],["criterion","기준",1],["eliminate","제거하다",1],["incorporate","포함하다, 통합하다",1],["displacement","이동, 대체",1],["amendment","수정, 개정",1],["aggressive","공격적인, 적극적인",1],["theoretical","이론적인",1],["controversial","논란이 많은",1],["deteriorate","악화되다",1],["exploit","이용하다, 착취하다",1],["endorse","지지하다, 보증하다",1],["exert","행사하다, 노력하다",1],["efficiency","효율성",1],["disposal","처리, 처분",1],["diminish","줄어들다, 약화시키다",1],["controversy","논쟁, 논란",1],["assess","평가하다",1],["enormous","거대한",1],["policy","정책, 방침",1],["misleading","오해의 소지가 있는",1],["allocate","할당하다",1],["encounter","마주치다, 경험",1],["significance","중요성, 의미",1],["consult","상담하다, 참고하다",1],["arbitrary","임의의, 독단적인",1],["assign","할당하다, 맡기다",1],["compatible","양립할 수 있는",1],["simultaneous","동시에 일어나는",1],["orientation","방향, 성향",1],["optimization","최적화",1],["consensus","합의, 의견 일치",1],["correspond","일치하다, 서신을 주고받다",1],["aesthetic","미적인",1],["transmit","전달하다, 전송하다",1],["abolish","폐지하다",1],["disruption","혼란, 중단",1],["articulate","분명히 표현하다, 명료한",1],["illustrate","설명하다, 삽화를 넣다",1],["implication","영향, 함축",1],["attain","달성하다, 도달하다",1],["globalization","세계화",1],["consolidate","통합하다, 강화하다",1],["capability","능력, 역량",1],["accumulate","축적하다",1],["retention","보유, 유지",1],["breakthrough","획기적 발전",1],["migration","이주, 이동",1],["undertake","맡다, 착수하다",1],["denounce","공개적으로 비난하다",1],["disclose","밝히다, 폭로하다",1],["exaggerate","과장하다",1],["enhance","향상시키다",1],["accelerate","가속하다",1],["ethical","윤리적인",1],["perception","인식, 지각",1],["integrate","통합하다",1],["assumption","가정, 추정",1],["convey","전달하다, 운반하다",1],["confer","수여하다, 상의하다",1],["dynamic","역동적인, 원동력",1],["confront","맞서다, 직면하다",1],["conform","따르다, 순응하다",1],["barrier","장벽, 장애물",1],["substantial","상당한, 실질적인",1],["maintenance","유지, 관리",1],["endanger","위험에 빠뜨리다",1],["ideological","이념의",1],["adaptation","적응, 각색",1],["substance","물질, 본질",1],["competent","유능한",1],["ecosystem","생태계",1],["contemporary","현대의, 동시대의",1],["curriculum","교육과정",1],["preliminary","예비의, 서론",1],["astonish","깜짝 놀라게 하다",1],["psychological","심리적인",1],["approximately","대략",1],["dispute","논쟁, 분쟁하다",1],["subsequent","그 다음의",1],["exemplify","예를 들다, 전형이 되다",1],["evolve","진화하다, 발전하다",1],["mechanism","장치, 기제",1],["distort","왜곡하다",1],["durable","튼튼한, 오래가는",1],["cumulative","누적되는",1],["customary","관례적인",1],["adequate","적절한, 충분한",1],["emission","배출, 방출",1],["conserve","보존하다, 절약하다",1],["enclose","둘러싸다, 동봉하다",1],["federal","연방의",1],["operational","운영의, 작동상의",1],["obligation","의무",1],["cognitive","인지의",1],["duration","지속 기간",1],["accomplish","성취하다, 완수하다",1],["applicant","지원자",1],["ideology","이념, 사상",1],["framework","틀, 체계",1],["assure","확신시키다, 보장하다",1],["comprehensive","포괄적인",1],["hypothesis","가설",1],["economical","경제적인, 절약하는",1],["credible","믿을 수 있는",1],["consecutive","연속적인",1],["amend","수정하다",1],["broaden","넓히다",1],["evolution","진화",1],["accuse","비난하다, 고발하다",1],["legislation","법률, 입법",1],["definitive","최종적인, 확정적인",1],["feminism","여성주의",1],["distortion","왜곡",1],["motivation","동기, 동기 부여",1],["metaphor","은유",1],["conventional","전통적인, 관습적인",1],["abundant","풍부한",1],["prevalence","널리 퍼짐, 유병률",1],["discretion","재량, 신중함",1],["authentic","진짜의, 진정한",1],["deliberate","숙고하다, 의도적인",1],["equation","방정식, 등식",1],["awkward","어색한, 서투른",1],["cautious","조심스러운",1],["conservative","보수적인",1],["empirical","경험적인, 실증적인",1],["explicit","명백한, 명시적인",1],["intensity","강도, 강렬함",1],["procedure","절차",1],["revolutionary","혁명적인, 혁명가",1],["regulate","규제하다, 조절하다",1],["reinforce","강화하다",1],["generate","발생시키다, 만들다",1],["implementation","실행, 이행",1],["deduction","공제, 추론",1],["extract","추출하다, 발췌하다",1],["efficient","효율적인",1],["diagnosis","진단",1],["genuine","진짜의, 진실한",1],["acoustic","음향의",2],["confine","제한하다, 가두다",2],["transformation","변화, 변형",2],["enormity","엄청남, 극악무도함",2],["geographical","지리적인",2],["sophisticated","정교한, 세련된",2],["execution","실행, 처형",2],["finite","유한한",2],["descend","내려오다, 유래하다",2],["illustration","삽화, 설명",2],["tentative","잠정적인, 망설이는",2],["phenomenal","경이적인, 현상의",2],["cease","중단하다",2],["resilient","회복력 있는",2],["comply","따르다, 준수하다",2],["moderate","적당한, 완화하다",2],["peripheral","주변의, 중요하지 않은",2],["astronomical","천문학의, 엄청난",2],["authenticity","진정성",2],["appliance","가전제품, 기구",2],["constrain","제약하다",2],["discrete","별개의",2],["assert","주장하다",2],["biotechnology","생명공학",2],["conveyance","운송, 전달",2],["displace","옮겨 놓다, 대체하다",2],["revenue","수익",2],["inevitability","불가피성",2],["incentivize","동기를 부여하다",2],["sufficiently","충분히",2],["conceal","숨기다",2],["assimilate","동화하다, 흡수하다",2],["affirmation","확언, 긍정",2],["affluent","부유한",2],["intellectualism","지성주의",2],["autobiography","자서전",2],["persistent","끈질긴, 지속적인",2],["versatile","다재다능한, 다용도의",2],["subordinate","하위의, 종속시키다",2],["adversity","역경",2],["perceptive","통찰력 있는",2],["adaptable","적응할 수 있는",2],["abrupt","갑작스러운",2],["presume","추정하다",2],["elimination","제거",2],["prolong","연장하다",2],["revolution","혁명",2],["autonomy","자율성",2],["metaphorical","은유의",2],["disposable","일회용의, 처분할 수 있는",2],["fluctuation","변동",2],["abnormal","비정상적인",2],["assertion","주장",2],["absurd","터무니없는",2],["astonishing","놀라운",2],["emergence","출현, 발생",2],["crucial","결정적인",2],["analogy","유추, 비유",2],["contention","주장, 논쟁",2],["suppress","억압하다, 억제하다",2],["approximate","대략의, 근사하다",2],["widespread","널리 퍼진",2],["coherent","일관성 있는",2],["viable","실행 가능한, 생존 가능한",2],["withdraw","철회하다, 인출하다",2],["parameter","매개 변수, 기준",2],["occurrence","발생, 사건",2],["aspiration","열망",2],["thesis","논지, 논문",2],["abundance","풍부함",2],["protocol","규약, 절차",2],["manipulation","조작, 교묘한 처리",2],["conformity","순응, 일치",2],["feasibility","실현 가능성",2],["refine","개선하다, 정제하다",2],["acclaim","칭송하다, 찬사",2],["rationality","합리성",2],["anatomy","해부학, 구조",2],["contradiction","모순",2],["scarcity","부족, 희소성",2],["collapse","붕괴하다",2],["specify","명시하다",2],["negotiator","협상가",2],["legitimacy","정당성, 합법성",2],["anomaly","변칙, 이례",2],["autonomous","자율적인",2],["attainable","달성할 수 있는",2],["abuse","남용하다, 학대",2],["exaggeration","과장",2],["random","무작위의",2],["discrimination","차별, 식별",2],["equivalent","동등한, 등가물",2],["tangible","만질 수 있는, 유형의",2],["agility","민첩성",2],["stability","안정성",2],["negotiable","협상 가능한",2],["exemplary","모범적인",2],["simultaneously","동시에",2],["scarce","부족한, 드문",2],["prominent","저명한, 두드러진",2],["antique","골동품, 고대의",2],["yield","산출하다, 양보하다",2],["vulnerability","취약성",2],["elaboration","정교화, 상세 설명",2],["detrimental","해로운",2],["sovereignty","주권",2],["quantitative","양적인",2],["proportionate","균형 잡힌",2],["bulk","부피, 대량",2],["withstand","견디다, 저항하다",2],["prosperous","번영하는",2],["disclosure","공개, 폭로",2],["aggregate","총계, 모으다",2],["credibility","신뢰성",2],["exertion","노력, 발휘",2],["interpersonal","대인 관계의",2],["functionality","기능성",2],["verify","확인하다, 검증하다",2],["interpretation","해석",2],["hypothetical","가설의",2],["precede","앞서다",2],["qualitative","질적인",2],["reluctant","꺼리는",2],["descent","하강, 혈통",2],["intensify","강화하다",2],["regime","정권, 체제",2],["scrutiny","면밀한 조사",2],["confrontation","대립, 대면",2],["conviction","신념, 유죄 판결",2],["objectivity","객관성",2],["accountability","책임성",2],["conservation","보존, 보호",2],["arbitration","중재",2],["formulation","공식화, 조제",2],["radical","근본적인, 급진적인",2],["prevalent","널리 퍼진",2],["synthesize","종합하다, 합성하다",2],["coincide","동시에 일어나다, 일치하다",2],["alleviate","완화하다",2],["compel","강요하다",2],["exhibition","전시회",2],["excess","초과, 과잉",2],["thereby","그로써",2],["transparent","투명한, 명백한",2],["symbolic","상징적인",2],["predominant","지배적인",2],["reinforcement","강화, 보강",2],["anonymous","익명의",2],["stimulate","자극하다, 촉진하다",2],["disruptive","파괴적인, 혼란을 일으키는",2],["prohibit","금지하다",2],["philosophical","철학의",2],["aggravate","악화시키다",2],["incorporation","통합, 법인 설립",2],["affirm","확언하다, 확인하다",2],["reconcile","화해시키다, 조정하다",2],["consolidation","통합, 강화",2],["diversity","다양성",2],["identification","확인, 식별",2],["vulnerable","취약한",2],["disability","장애, 무능력",2],["exploitation","이용, 착취",2],["concrete","구체적인, 콘크리트",2],["obstacle","장애물",2],["sustainability","지속 가능성",2],["explicitly","명시적으로",2],["paradigm","패러다임, 사고의 틀",2],["accidental","우연한",2],["asymmetry","비대칭",2],["synthesis","종합, 합성",2],["spontaneous","자발적인, 자연스러운",2],["acquisition","획득, 습득",2],["cue","단서, 신호",2],["equivalence","동등함, 등가",2],["perceive","인식하다, 지각하다",2],["deductive","연역적인",2],["outweigh","~보다 더 중요하다",2],["reverse","뒤집다, 반대의",2],["endorsement","지지, 보증",2],["exclusive","독점적인, 배타적인",2],["transition","전환",2],["exclusion","배제, 제외",2],["substitute","대체하다, 대체물",2],["substantiate","입증하다",2],["obstruct","방해하다, 막다",2],["contribution","기여, 기부",2],["plausibility","타당성, 그럴듯함",2],["prosperity","번영, 번창",2],["complement","보완하다",2],["adverse","불리한, 해로운",2],["inference","추론",2],["diagnostic","진단의",2]];
+    const NSETS = 23;
+
+    const FRUIT_ICONS = ["🍎", "🍓", "🍊", "🍇", "🍑", "🍒", "🥝", "🍍", "🫐", "🍉"];
+    const LEVELS_ORDER = ["하", "중", "상"];
+    const LVN = { "하": "중상", "중": "상", "상": "고1" };
+    const MC_TIME_BY_LEVEL = { "하": 8, "중": 10, "상": 12 };
+    const SPELL_TIME_SECONDS = 40;
+    // 철자 오답 후 정답을 보여주고 자동으로 다음 문제로 넘어가기까지의 시간(ms). 0이면 즉시 넘어갑니다.
+    const SPELL_WRONG_DELAY_MS = 1500;
+    const MAX_PER_SET_REPETITION = 3;
+    const STORAGE_KEY = "m3_voca_fruit_harvest_v2";
+    const INTRO_SEEN_KEY = "m3_voca_intro_seen_preview_v1";
+
+    function normalizeEnglishText(val) {
+      return String(val || "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
+    }
+
+    function normalizeSpellingAnswer(val) {
+      return normalizeEnglishText(val).toLowerCase();
+    }
+
+    function buildInitialSets() {
+      const sets = Array.from({ length: NSETS }, (_, i) => ({
+        id: i + 1, title: `세트 ${i + 1}`, theme: "난이도 혼합", words: [],
+        completedRounds: 0, perfectRounds: 0, perfectSetCount: 0, setMistakes: 0, setAnswered: 0, setCompletedOnce: false
+      }));
+      V.forEach(([en, ko, l], k) => {
+        const si = k % NSETS;
+        sets[si].words.push({ id: `w-${en}`, en, ko, lv: LEVELS_ORDER[l], ex: "", fruit: FRUIT_ICONS[(si + k) % FRUIT_ICONS.length], mastered: false, wrongCount: 0, correctCount: 0 });
+      });
+      return sets;
+    }
+
+    // =========================================================================
+    // 2. State & Persistence
+    // =========================================================================
+    function getTier(score) {
+      if (score >= 1200) return { name: "마스터", icon: "👑", badgeClass: "bg-amber-100 text-amber-900 border-amber-300" };
+      if (score >= 600)  return { name: "열매",   icon: "🍓", badgeClass: "bg-rose-100 text-rose-800 border-rose-300" };
+      if (score >= 250)  return { name: "새싹",   icon: "🌱", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300" };
+      return                    { name: "씨앗",   icon: "🌰", badgeClass: "bg-stone-200 text-stone-800 border-stone-300" };
+    }
+
+    function loadIntroSeen() {
+      try { return localStorage.getItem(INTRO_SEEN_KEY) === "1"; } catch { return false; }
+    }
+
+    function saveIntroSeen() {
+      try { localStorage.setItem(INTRO_SEEN_KEY, "1"); } catch {}
+    }
+
+    function createDefaultState() {
+      return {
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        goldenFruits: 0,
+        crownTrophies: 0,
+        totalRoundsCompleted: 0,
+        totalPerfectRounds: 0,
+        totalPerfectSets: 0,
+        currentSetId: 1,
+        mode: "en2ko",
+        difficultyFilter: "ALL",
+        sets: buildInitialSets(),
+        round: null,
+        lastSummary: null,
+        showMissedReviewInSummary: true,
+        activePanelTab: "manage",
+        editorSearch: "",
+        editorLevel: "ALL",
+        editingWordId: null,
+        newWord: { en: "", ko: "", lv: "중", ex: "" },
+        toast: null,
+        showGoalModal: false,
+        isFirstVisitGoal: !loadIntroSeen()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          sets: Array.isArray(parsed.sets) && parsed.sets.length === NSETS ? parsed.sets : def.sets,
+          combo: 0,
+          round: null,
+          toast: null,
+          showGoalModal: false,
+          isFirstVisitGoal: !loadIntroSeen()
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let timerId = null;
+    let timeLeft = 0;
+    let totalTime = 0;
+    let deadline = 0;
+
+    // ★ 교사 설정: 구글 폼 "미리 채워진 링크"에서 확인한 값을 넣으세요.
+    //   url 예: "https://docs.google.com/forms/d/e/폼ID/viewform"  /  entries 값 예: "entry.123456789"
+    const FORM_CONFIG = {
+      url: "https://docs.google.com/forms/d/e/1FAIpQLScX4dpMppc2T3co5u1T55QsMXSn0gmGPwoDcH8aMZzgKch0dg/viewform",
+      entries: { set: "entry.905663468", correct: "entry.1147615132", score: "entry.1001901423", time: "entry.77393825", missed: "entry.395808681" }
+    };
+
+    function clean(v) { return String(v || "").replace(/[<>&"`\\]/g, "").trim(); }
+
+    function submitToForm() {
+      const sm = state.lastSummary;
+      if (!sm) return;
+      if (!FORM_CONFIG.url) { showToast("교사가 아직 제출 폼을 설정하지 않았습니다.", "warn"); return; }
+      const e = FORM_CONFIG.entries;
+      const vals = { set: sm.setTitle, correct: `${sm.correctCount}/${sm.totalCount}`, score: String(state.score), time: sm.completedAt, missed: sm.missedItems.map((m) => m.en).join(", ") };
+      const p = new URLSearchParams({ usp: "pp_url" });
+      Object.keys(vals).forEach((k) => { if (e[k]) p.set(e[k], vals[k]); });
+      window.open(FORM_CONFIG.url.split("?")[0] + "?" + p.toString(), "_blank");
+    }
+
+    function exportProgress() {
+      const { round, toast, showGoalModal, isFirstVisitGoal, ...p } = state;
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ v: 2, state: p })], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = "영단어_진도.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("진도 파일을 저장했습니다.", "success");
+    }
+
+    function importProgress(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (!d || d.v !== 2 || !Array.isArray(d.state.sets) || d.state.sets.length !== NSETS) throw new Error("bad");
+          d.state.sets.forEach((st) => st.words.forEach((w) => { w.en = clean(w.en); w.ko = clean(w.ko); w.ex = clean(w.ex); }));
+          clearTimer();
+          state = { ...createDefaultState(), ...d.state, round: null, toast: null, showGoalModal: false };
+          saveState(); render();
+          showToast("진도를 불러왔습니다.", "success");
+        } catch { showToast("올바른 진도 파일이 아닙니다.", "warn"); }
+      };
+      r.readAsText(file);
+    }
+
+    function saveState() {
+      try {
+        const { round, toast, showGoalModal, isFirstVisitGoal, ...persistable } = state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
+      } catch {}
+    }
+
+    function showToast(msg, tone = "info") {
+      state.toast = { msg, tone };
+      render();
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 2600);
+    }
+
+    function openGoalModal(asFirstTime = false) {
+      state.showGoalModal = true;
+      state.isFirstVisitGoal = asFirstTime;
+      render();
+    }
+
+    function closeGoalModal(markSeen = true) {
+      if (markSeen) {
+        saveIntroSeen();
+        state.isFirstVisitGoal = false;
+      }
+      state.showGoalModal = false;
+      render();
+    }
+
+    function clearTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function getCurrentSet() {
+      return state.sets.find((s) => s.id === state.currentSetId) || state.sets[0];
+    }
+
+    function getQuestionDuration(qMode, lv) {
+      return qMode === "spell" ? SPELL_TIME_SECONDS : (MC_TIME_BY_LEVEL[lv] || 10);
+    }
+
+    function getCompletedSetsCount() {
+      return state.sets.filter((s) => s.words.every((w) => w.mastered)).length;
+    }
+
+    function getTotalMasteredCount() {
+      return state.sets.reduce((acc, s) => acc + s.words.filter((w) => w.mastered).length, 0);
+    }
+
+    function getMissedWordsInSet(setObj) {
+      if (!setObj || !Array.isArray(setObj.words)) return [];
+      return setObj.words.filter((w) => (w.wrongCount || 0) > 0);
+    }
+
+    function getAchievements() {
+      const completedSets = getCompletedSetsCount();
+      return [
+        { id: "first-round", title: "첫 수확 완주", desc: "10문제 1라운드 1회 완주하기", progress: `${Math.min(state.totalRoundsCompleted, 1)}/1`, done: state.totalRoundsCompleted >= 1, reward: "정산 리포트 해금" },
+        { id: "golden-fruit", title: "무오답 라운드 장인", desc: "라운드를 0-mistake로 마쳐 황금 과일 획득", progress: `${state.goldenFruits}개 획득`, done: state.goldenFruits >= 1, reward: "🌟 황금 과일 (+50점)" },
+        { id: "crown-trophy", title: "세트 퍼펙트 마스터", desc: "한 세트를 0-mistake로 완주해 왕관 트로피 획득", progress: `${state.crownTrophies}개 획득`, done: state.crownTrophies >= 1, reward: "👑 왕관 트로피 (+80점)" },
+        { id: "combo-10", title: "집중력 콤보 10", desc: "연속 10문제 정답 달성하기", progress: `${Math.min(state.maxCombo, 10)}/10`, done: state.maxCombo >= 10, reward: "연속 보너스 점수" },
+        { id: "sets-5", title: "과수원 5세트 정복", desc: "5개 세트의 단어를 모두 마스터하기", progress: `${Math.min(completedSets, 5)}/5`, done: completedSets >= 5, reward: "새싹/열매 티어 도약" },
+        { id: "sets-20", title: "어휘 908단어 마스터", desc: "전체 23개 세트(908단어) 완주하기", progress: `${completedSets}/23`, done: completedSets >= 23, reward: "👑 마스터 칭호" }
+      ];
+    }
+
+    // =========================================================================
+    // 3. Round Builder & Gameplay Engine
+    // =========================================================================
+    function buildQuestionsFromWords(setObj, selectedWords, baseMode, spellCountPerRound = 2) {
+      const allWords = state.sets.flatMap((s) => s.words);
+      const fk = (k) => String(k).split(",")[0].trim();
+      const allKoPool = Array.from(new Set(allWords.map((w) => w.ko)));
+      const allEnPool = allWords;
+
+      const spellIndices = new Set();
+      if (baseMode === "spell") {
+        for (let i = 0; i < selectedWords.length; i++) spellIndices.add(i);
+      } else if (selectedWords.length >= 2 && spellCountPerRound > 0) {
+        const targetSpellCount = Math.min(spellCountPerRound, selectedWords.length);
+        const candidates = selectedWords.map((_, idx) => idx).sort(() => Math.random() - 0.5);
+        for (let i = 0; i < targetSpellCount; i++) spellIndices.add(candidates[i]);
+      }
+
+      return selectedWords.map((w, idx) => {
+        const qMode = spellIndices.has(idx) ? "spell" : baseMode;
+        let choices = [];
+        if (qMode === "en2ko") {
+          const distractors = allKoPool.filter((k) => fk(k) !== fk(w.ko)).sort(() => Math.random() - 0.5).slice(0, 3);
+          choices = [w.ko, ...distractors].sort(() => Math.random() - 0.5);
+        } else if (qMode === "ko2en") {
+          const distractors = allEnPool.filter((p) => p.en !== w.en && fk(p.ko) !== fk(w.ko)).map((p) => p.en).sort(() => Math.random() - 0.5).slice(0, 3);
+          choices = [w.en, ...distractors].sort(() => Math.random() - 0.5);
+        }
+        return {
+          qIndex: idx,
+          wordId: w.id,
+          en: w.en,
+          ko: w.ko,
+          lv: w.lv,
+          ex: w.ex,
+          fruit: w.fruit,
+          qMode,
+          accept: allWords.filter((p) => p.ko === w.ko).map((p) => normalizeSpellingAnswer(p.en)),
+          choices,
+          answered: false,
+          correct: false,
+          userAnswer: "",
+          reason: "",
+          pointsEarned: 0
+        };
+      });
+    }
+
+    function startRound(setId = state.currentSetId, overrideMode = null) {
+      clearTimer();
+      state.currentSetId = setId;
+      state.lastSummary = null;
+      state.showMissedReviewInSummary = true;
+      const setObj = getCurrentSet();
+      const mode = overrideMode || state.mode;
+      state.mode = mode;
+
+      let pool = setObj.words;
+      if (state.difficultyFilter !== "ALL") {
+        const filtered = setObj.words.filter((w) => w.lv === state.difficultyFilter);
+        if (filtered.length >= 4) pool = filtered;
+      }
+
+      const weighted = [...pool].sort((a, b) => {
+        const scoreA = (a.mastered ? 2 : 0) - a.wrongCount * 1.5 + (Math.random() - 0.5) * 2.2;
+        const scoreB = (b.mastered ? 2 : 0) - b.wrongCount * 1.5 + (Math.random() - 0.5) * 2.2;
+        return scoreA - scoreB;
+      });
+
+      const selectedWords = weighted.slice(0, Math.min(10, weighted.length));
+      while (selectedWords.length < 10 && selectedWords.length < setObj.words.length) {
+        const rest = setObj.words.filter((w) => !selectedWords.includes(w));
+        selectedWords.push(rest[Math.floor(Math.random() * rest.length)]);
+      }
+
+      const questions = buildQuestionsFromWords(setObj, selectedWords, mode, 2);
+
+      state.round = {
+        setId: setObj.id,
+        setTitle: setObj.title,
+        setTheme: setObj.theme,
+        mode,
+        isRetryRound: false,
+        questions,
+        index: 0,
+        mistakes: 0,
+        results: []
+      };
+
+      render();
+      startQuestionTimer();
+      saveState();
+    }
+
+    function buildFocusedRetryWords(setObj, summaryMissedItems) {
+      const byId = new Map(setObj.words.map((w) => [w.id, w]));
+      const byEn = new Map(setObj.words.map((w) => [normalizeSpellingAnswer(w.en), w]));
+      const picked = [];
+      const seenKeys = new Set();
+
+      if (Array.isArray(summaryMissedItems)) {
+        summaryMissedItems.forEach((m) => {
+          const found = (m.wordId && byId.get(m.wordId)) || byEn.get(normalizeSpellingAnswer(m.en));
+          if (found) {
+            const k = found.id || normalizeSpellingAnswer(found.en);
+            if (!seenKeys.has(k)) {
+              seenKeys.add(k);
+              picked.push(found);
+            }
+          }
+        });
+      }
+
+      if (picked.length === 0) {
+        const setMissed = [...setObj.words]
+          .filter((w) => (w.wrongCount || 0) > 0)
+          .sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0));
+        setMissed.forEach((w) => {
+          const k = w.id || normalizeSpellingAnswer(w.en);
+          if (!seenKeys.has(k)) {
+            seenKeys.add(k);
+            picked.push(w);
+          }
+        });
+      }
+
+      return picked;
+    }
+
+    function startWrongWordsRetry(setId = state.currentSetId) {
+      clearTimer();
+      state.currentSetId = setId;
+      const setObj = getCurrentSet();
+      const summaryMissed = state.lastSummary && Array.isArray(state.lastSummary.results)
+        ? state.lastSummary.results.filter((r) => !r.correct)
+        : [];
+
+      const retryWords = buildFocusedRetryWords(setObj, summaryMissed);
+      if (retryWords.length === 0) {
+        showToast("현재 세트에 다시 풀 틀린 단어가 없습니다.", "info");
+        return;
+      }
+
+      const mode = state.mode;
+      const spellCount = retryWords.length >= 4 ? 2 : retryWords.length >= 2 ? 1 : 0;
+      const questions = buildQuestionsFromWords(setObj, retryWords, mode, spellCount);
+
+      state.lastSummary = null;
+      state.round = {
+        setId: setObj.id,
+        setTitle: setObj.title,
+        setTheme: setObj.theme,
+        mode,
+        isRetryRound: true,
+        questions,
+        index: 0,
+        mistakes: 0,
+        results: []
+      };
+
+      showToast(`틀린 단어 ${retryWords.length}개 재도전을 시작합니다!`, "info");
+      render();
+      startQuestionTimer();
+      saveState();
+    }
+
+    function startQuestionTimer() {
+      clearTimer();
+      if (!state.round) return;
+      const q = state.round.questions[state.round.index];
+      if (!q || q.answered) return;
+
+      totalTime = getQuestionDuration(q.qMode, q.lv);
+      timeLeft = totalTime;
+      deadline = Date.now() + totalTime * 1000;
+      updateTimerBarOnly();
+
+      timerId = setInterval(() => {
+        if (!state.round) {
+          clearTimer();
+          return;
+        }
+        const curQ = state.round.questions[state.round.index];
+        if (!curQ || curQ.answered) {
+          clearTimer();
+          return;
+        }
+        timeLeft = Math.max(0, (deadline - Date.now()) / 1000);
+        if (timeLeft <= 0) {
+          clearTimer();
+          const inp = document.getElementById("spell-input");
+          submitAnswer(curQ.qMode === "spell" && inp ? inp.value : "", true);
+        } else {
+          updateTimerBarOnly();
+        }
+      }, 100);
+    }
+
+    function updateTimerBarOnly() {
+      const bar = document.getElementById("timer-bar-fill");
+      const label = document.getElementById("timer-text-label");
+      if (bar && totalTime > 0) {
+        const pct = Math.max(0, Math.min(100, (timeLeft / totalTime) * 100));
+        bar.style.width = `${pct}%`;
+        bar.className = `h-full transition-all duration-100 rounded-full ${
+          pct > 45 ? "bg-emerald-500" : pct > 20 ? "bg-amber-500" : "bg-rose-500"
+        }`;
+      }
+      if (label) {
+        label.textContent = `${Math.ceil(timeLeft)}초`;
+      }
+    }
+
+    function submitAnswer(rawAnswer, isTimeout = false) {
+      if (!state.round) return;
+      const q = state.round.questions[state.round.index];
+      if (!q || q.answered) return;
+
+      clearTimer();
+      q.answered = true;
+
+      const setObj = state.sets.find((s) => s.id === state.round.setId);
+      const wordObj = setObj ? setObj.words.find((w) => w.id === q.wordId) : null;
+
+      let isCorrect = false;
+      const okEn = (a) => (q.accept && q.accept.length ? q.accept : [normalizeSpellingAnswer(q.en)]).includes(normalizeSpellingAnswer(a));
+      if (!isTimeout || (q.qMode === "spell" && rawAnswer)) {
+        if (q.qMode === "spell") {
+          isCorrect = okEn(rawAnswer);
+          q.userAnswer = normalizeEnglishText(rawAnswer) || "(입력 없음)";
+        } else if (q.qMode === "en2ko") {
+          isCorrect = rawAnswer === q.ko;
+          q.userAnswer = rawAnswer;
+        } else {
+          isCorrect = okEn(rawAnswer);
+          q.userAnswer = rawAnswer;
+        }
+      } else {
+        q.userAnswer = "(시간 초과)";
+      }
+
+      q.correct = isCorrect;
+      let earned = 0;
+
+      if (isCorrect) {
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        const basePts = q.qMode === "spell" ? 25 : 15;
+        const lvBonus = q.lv === "상" ? 10 : q.lv === "중" ? 5 : 0;
+        const comboBonus = Math.min(state.combo * 2, 20);
+        earned = basePts + lvBonus + comboBonus;
+        state.score += earned;
+        q.reason = `정답! +${earned}점 (연속 ${state.combo}콤보)`;
+        if (wordObj) {
+          wordObj.correctCount += 1;
+          wordObj.wrongCount = Math.max(0, wordObj.wrongCount - 1);
+          if (wordObj.correctCount >= 2) wordObj.mastered = true;
+        }
+      } else {
+        state.combo = 0;
+        state.round.mistakes += 1;
+        if (setObj) setObj.setMistakes += 1;
+        earned = 0;
+        q.reason = isTimeout
+          ? `시간 초과! 정답: ${q.qMode === "en2ko" ? q.ko : q.en}`
+          : `오답! 정답: ${q.qMode === "en2ko" ? q.ko : q.en}`;
+        if (wordObj) {
+          wordObj.wrongCount += 1;
+          wordObj.mastered = false;
+        }
+      }
+
+      if (setObj) setObj.setAnswered += 1;
+      q.pointsEarned = earned;
+      const autoNext = !isCorrect && q.qMode === "spell";
+      if (autoNext) q.reason += " · 잠시 후 다음 문제로 넘어갑니다";
+      state.round.results.push({ ...q });
+
+      saveState();
+      render();
+      if (autoNext) {
+        setTimeout(() => {
+          if (state.round && state.round.questions[state.round.index] === q) nextQuestionOrFinish();
+        }, SPELL_WRONG_DELAY_MS);
+      }
+    }
+
+    function nextQuestionOrFinish() {
+      if (!state.round) return;
+      if (state.round.index + 1 < state.round.questions.length) {
+        state.round.index += 1;
+        render();
+        startQuestionTimer();
+      } else {
+        finishRound();
+      }
+    }
+
+    function finishRound() {
+      clearTimer();
+      const r = state.round;
+      if (!r) return;
+      const setObj = state.sets.find((s) => s.id === r.setId) || getCurrentSet();
+      const correctCount = r.results.filter((x) => x.correct).length;
+      const roundPerfect = r.mistakes === 0 && r.results.length > 0;
+
+      let roundBonus = 0;
+      let earnedGoldenFruit = false;
+      let earnedCrownTrophy = false;
+
+      setObj.completedRounds += 1;
+      state.totalRoundsCompleted += 1;
+
+      if (roundPerfect && !r.isRetryRound) {
+        earnedGoldenFruit = true;
+        roundBonus += 50;
+        state.goldenFruits += 1;
+        setObj.perfectRounds += 1;
+        state.totalPerfectRounds += 1;
+      }
+
+      const allMasteredInSet = setObj.words.every((w) => w.mastered);
+      if (allMasteredInSet && setObj.setMistakes === 0 && !setObj.setCompletedOnce) {
+        earnedCrownTrophy = true;
+        roundBonus += 80;
+        state.crownTrophies += 1;
+        setObj.perfectSetCount += 1;
+        state.totalPerfectSets += 1;
+      }
+      if (allMasteredInSet) {
+        setObj.setCompletedOnce = true;
+      }
+
+      state.score += roundBonus;
+      const missedItems = r.results.filter((item) => !item.correct);
+
+      state.lastSummary = {
+        setId: setObj.id,
+        setTitle: setObj.title,
+        setTheme: setObj.theme,
+        isRetryRound: Boolean(r.isRetryRound),
+        correctCount,
+        totalCount: r.results.length,
+        mistakes: r.mistakes,
+        missedItems,
+        roundPerfect,
+        earnedGoldenFruit,
+        earnedCrownTrophy,
+        roundBonus,
+        results: r.results,
+        completedAt: new Date().toLocaleString("ko-KR")
+      };
+
+      state.showMissedReviewInSummary = missedItems.length > 0;
+      state.round = null;
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 4. Export, Reset, Word Editor & Shortcuts
+    // =========================================================================
+    function exportReport(format = "txt") {
+      const setObj = getCurrentSet();
+      const mastered = setObj.words.filter((w) => w.mastered).length;
+      const tier = getTier(state.score);
+      const lines = [
+        `[중3 영단어 과일 수확 챌린지 - 결과 리포트]`,
+        `작성일시: ${new Date().toLocaleString("ko-KR")}`,
+        `현재 티어: ${tier.icon} ${tier.name} | 누적 점수: ${state.score}점 | 최대 콤보: ${state.maxCombo}`,
+        `보상 현황: 🌟 황금 과일 ${state.goldenFruits}개 | 👑 왕관 트로피 ${state.crownTrophies}개`,
+        `현재 세트: ${setObj.title} (${setObj.theme}) - 마스터 ${mastered}/${setObj.words.length}단어`,
+        `----------------------------------------`
+      ];
+
+      if (state.lastSummary) {
+        const s = state.lastSummary;
+        lines.push(`최근 라운드: ${s.setTitle} | 정답 ${s.correctCount}/${s.totalCount} | 오답 ${s.mistakes}회 | 라운드 보너스 +${s.roundBonus}점`);
+        s.results.forEach((item, i) => {
+          lines.push(`${i + 1}. [${LVN[item.lv]}] ${item.en} (${item.ko}) -> ${item.correct ? "정답" : "오답"} (${item.userAnswer})`);
+        });
+      }
+
+      const content = lines.join("\n");
+      if (format === "copy") {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(content).then(
+            () => showToast("결과 리포트가 클립보드에 복사되었습니다.", "success"),
+            () => showToast("복사 권한을 확인해 주세요.", "warn")
+          );
+        } else {
+          showToast("이 브라우저는 복사를 지원하지 않습니다. .TXT로 받아 주세요.", "warn");
+        }
+        return;
+      }
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `중3_영단어_결과_${setObj.title.replace(/\s+/g, "_")}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("결과 파일(.txt)을 다운로드했습니다.", "success");
+    }
+
+    function resetCurrentSet() {
+      const setObj = getCurrentSet();
+      setObj.words.forEach((w) => {
+        w.mastered = false;
+        w.wrongCount = 0;
+        w.correctCount = 0;
+      });
+      setObj.completedRounds = 0;
+      setObj.perfectRounds = 0;
+      setObj.perfectSetCount = 0;
+      setObj.setMistakes = 0;
+      setObj.setAnswered = 0;
+      setObj.setCompletedOnce = false;
+      state.lastSummary = null;
+      state.round = null;
+      clearTimer();
+      saveState();
+      showToast(`${setObj.title} 기록이 초기화되었습니다.`, "info");
+      render();
+    }
+
+    function addWordToCurrentSet(e) {
+      e.preventDefault();
+      const en = normalizeEnglishText(clean(state.newWord.en));
+      const ko = clean(state.newWord.ko);
+      const lv = state.newWord.lv;
+      const ex = normalizeEnglishText(clean(state.newWord.ex));
+      if (!en || !ko) {
+        showToast("영어 단어와 한글 뜻을 모두 입력해 주세요.", "warn");
+        return;
+      }
+      const setObj = getCurrentSet();
+      setObj.words.unshift({
+        id: `s${setObj.id}-custom-${Date.now()}`,
+        en,
+        ko,
+        lv,
+        ex,
+        fruit: FRUIT_ICONS[setObj.words.length % FRUIT_ICONS.length],
+        mastered: false,
+        wrongCount: 0,
+        correctCount: 0
+      });
+      state.newWord = { en: "", ko: "", lv: "중", ex: "" };
+      saveState();
+      showToast(`${setObj.title}에 '${en}' 단어가 추가되었습니다.`, "success");
+      render();
+    }
+
+    function saveEditedWord(wordId) {
+      const setObj = getCurrentSet();
+      const w = setObj.words.find((item) => item.id === wordId);
+      if (!w) return;
+      const enInput = document.getElementById(`edit-en-${wordId}`);
+      const koInput = document.getElementById(`edit-ko-${wordId}`);
+      const lvInput = document.getElementById(`edit-lv-${wordId}`);
+      if (!enInput || !koInput || !lvInput) return;
+      const newEn = normalizeEnglishText(clean(enInput.value));
+      const newKo = clean(koInput.value);
+      if (!newEn || !newKo) {
+        showToast("단어와 뜻을 비워둘 수 없습니다.", "warn");
+        return;
+      }
+      w.en = newEn;
+      w.ko = newKo;
+      w.lv = lvInput.value;
+      state.editingWordId = null;
+      saveState();
+      showToast(`'${newEn}' 단어가 수정되었습니다.`, "success");
+      render();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (state.showGoalModal) {
+        if (e.key === "Escape" || e.key === "Enter") {
+          e.preventDefault();
+          closeGoalModal(true);
+        }
+        return;
+      }
+
+      const activeEl = document.activeElement;
+      const tag = activeEl ? activeEl.tagName : "";
+      const isInputFocused = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+      if (state.round) {
+        const q = state.round.questions[state.round.index];
+        if (!q) return;
+
+        if (!q.answered && q.qMode !== "spell" && !isInputFocused) {
+          const num = parseInt(e.key, 10);
+          if (num >= 1 && num <= q.choices.length) {
+            e.preventDefault();
+            submitAnswer(q.choices[num - 1], false);
+            return;
+          }
+        }
+
+        if (q.answered && (e.key === "Enter" || e.key === " ")) {
+          if (!isInputFocused) {
+            e.preventDefault();
+            nextQuestionOrFinish();
+          }
+        }
+      }
+    });
+
+    // =========================================================================
+    // 5. UI Renderers
+    // =========================================================================
+    function renderGoalModal() {
+      if (!state.showGoalModal) return "";
+      const achievements = getAchievements();
+      const doneCount = achievements.filter((a) => a.done).length;
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+          <div class="anim-pop bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-white flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider bg-white/20 inline-block px-2.5 py-0.5 rounded-full mb-1">
+                  ${state.isFirstVisitGoal ? "첫 방문 미션 가이드" : "목표 & 도전과제 보드"}
+                </div>
+                <h2 class="text-lg sm:text-xl font-black">중3 영단어 과일 수확 챌린지 목표</h2>
+              </div>
+              <button onclick="closeGoalModal(true)" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-bold text-lg flex items-center justify-center transition cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scroll space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                  <div class="text-xs font-extrabold text-amber-800">1. 10문제 라운드 완주</div>
+                  <p class="text-xs text-amber-900/80 mt-1 leading-relaxed">10문제 중 2문제는 철자 입력(40초)으로 출제되며, 틀린 단어만 골라 다시 풀 수 있어요.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-xs font-extrabold text-emerald-800">2. 0-Mistake 특별 보상</div>
+                  <p class="text-xs text-emerald-900/80 mt-1 leading-relaxed">무오답 라운드는 <strong>🌟 황금 과일(+50점)</strong>, 무오답 세트 완주는 <strong>👑 왕관 트로피(+80점)</strong>!</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                  <div class="text-xs font-extrabold text-sky-800">3. 23세트(908단어) 점검</div>
+                  <p class="text-xs text-sky-900/80 mt-1 leading-relaxed">선다형은 <strong>하 8초 / 중 10초 / 상 12초</strong>, 철자 입력은 <strong>40초</strong>로 진행됩니다.</p>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-sm font-extrabold text-slate-800">도전과제 체크리스트 (${doneCount}/${achievements.length} 달성)</h3>
+                  <span class="text-[11px] text-slate-500">단축키: 1~4 선택 · Enter/Space 다음</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${achievements.map((a) => `
+                    <div class="p-3 rounded-2xl border flex items-start justify-between gap-2 ${a.done ? "bg-emerald-50/70 border-emerald-200" : "bg-slate-50 border-slate-200"}">
+                      <div>
+                        <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                          <span>${a.done ? "✅" : "⬜"}</span>
+                          <span>${a.title}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-0.5">${a.desc}</p>
+                        <div class="text-[11px] font-semibold text-amber-700 mt-1">${a.reward}</div>
+                      </div>
+                      <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${a.done ? "bg-emerald-600 text-white" : "bg-white text-slate-600 border border-slate-200"}">${a.progress}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+              <span class="text-xs text-slate-500">언제든 상단 <strong>도전과제</strong> 버튼으로 다시 열 수 있어요.</span>
+              <button onclick="closeGoalModal(true)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                ${state.isFirstVisitGoal ? "미션 확인하고 시작하기" : "닫기"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopBar() {
+      const curSet = getCurrentSet();
+      const tier = getTier(state.score);
+      const achievements = getAchievements();
+      const doneAch = achievements.filter((a) => a.done).length;
+
+      return `
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+          <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl shrink-0">🍎</span>
+              <div class="truncate">
+                <span class="font-black text-sm sm:text-base text-slate-900 tracking-tight">중3 영단어 과일 수확 챌린지</span>
+                <span class="hidden md:inline-block ml-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  ${curSet.title} · ${curSet.theme}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <button onclick="openGoalModal(false)" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold transition flex items-center gap-1 cursor-pointer" title="목표 및 도전과제 보기">
+                <span>🎯</span>
+                <span class="hidden sm:inline">도전과제</span>
+                <span class="bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">${doneAch}/${achievements.length}</span>
+              </button>
+
+              <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50/80 border border-amber-200 text-xs font-bold text-slate-800">
+                <span>🌟${state.goldenFruits}</span>
+                <span class="text-slate-300">|</span>
+                <span>👑${state.crownTrophies}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-extrabold ${tier.badgeClass}">
+                <span>${tier.icon}</span>
+                <span>${tier.name}</span>
+              </div>
+
+              <div class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-black tabular-nums">
+                ${state.score.toLocaleString()}점
+              </div>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderLeftSetPanel() {
+      const curSet = getCurrentSet();
+      const completedSets = getCompletedSetsCount();
+      const totalMastered = getTotalMasteredCount();
+
+      return `
+        <aside class="w-full lg:w-72 shrink-0 bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex flex-col lg:max-h-[calc(100vh-5rem)] lg:sticky lg:top-[4.25rem]">
+          <div class="flex items-center justify-between px-1 pb-2 border-b border-slate-100">
+            <div>
+              <div class="text-xs font-black text-slate-900">단어 세트 (23세트 · 908단어)</div>
+              <div class="text-[11px] text-slate-500">완주 ${completedSets}/23세트 · 마스터 ${totalMastered}/908</div>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${curSet.title}</span>
+          </div>
+
+          <div class="mt-2 grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-2 gap-1.5 overflow-y-auto custom-scroll pr-0.5 max-h-44 lg:max-h-[calc(100vh-12rem)]">
+            ${state.sets.map((s) => {
+              const mCount = s.words.filter((w) => w.mastered).length;
+              const isSelected = s.id === state.currentSetId;
+              const isDone = mCount === s.words.length;
+              return `
+                <button
+                  onclick="selectSet(${s.id})"
+                  class="text-left p-2 rounded-xl border transition cursor-pointer ${
+                    isSelected
+                      ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                      : isDone
+                      ? "bg-emerald-50/80 hover:bg-emerald-100/80 text-slate-900 border-emerald-200"
+                      : "bg-slate-50/70 hover:bg-slate-100 text-slate-800 border-slate-200/80"
+                  }"
+                >
+                  <div class="flex items-center justify-between text-xs font-extrabold">
+                    <span>#${s.id}</span>
+                    <span>${s.perfectSetCount > 0 ? "👑" : s.perfectRounds > 0 ? "🌟" : isDone ? "✅" : ""}</span>
+                  </div>
+                  <div class="text-[11px] truncate mt-0.5 ${isSelected ? "text-slate-300" : "text-slate-500"}">${s.theme}</div>
+                  <div class="mt-1.5 h-1.5 w-full rounded-full overflow-hidden ${isSelected ? "bg-slate-700" : "bg-slate-200"}">
+                    <div class="h-full ${isSelected ? "bg-amber-400" : "bg-emerald-500"}" style="width:${Math.round((mCount / s.words.length) * 100)}%"></div>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderLobby() {
+      const curSet = getCurrentSet();
+      const mastered = curSet.words.filter((w) => w.mastered).length;
+      const missedWords = getMissedWordsInSet(curSet);
+      const lvCounts = {
+        하: curSet.words.filter((w) => w.lv === "하").length,
+        중: curSet.words.filter((w) => w.lv === "중").length,
+        상: curSet.words.filter((w) => w.lv === "상").length
+      };
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4 anim-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${curSet.title}</span>
+                <span class="text-xs font-semibold text-slate-500">${curSet.theme}</span>
+                <span class="text-xs font-bold text-slate-600">· 마스터 ${mastered}/${curSet.words.length}</span>
+                ${
+                  missedWords.length > 0
+                    ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">틀린 단어 ${missedWords.length}개</span>`
+                    : ""
+                }
+              </div>
+              <h1 class="text-lg sm:text-xl font-black text-slate-900 mt-1">10문제 1라운드 수확 도전</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${
+                missedWords.length > 0
+                  ? `
+                    <button
+                      onclick="startWrongWordsRetry(${curSet.id})"
+                      class="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-black text-xs sm:text-sm transition cursor-pointer"
+                    >
+                      🔁 틀린 단어 ${missedWords.length}개만 다시 풀기
+                    </button>
+                  `
+                  : ""
+              }
+              <button
+                onclick="startRound(${curSet.id})"
+                class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-sm transition cursor-pointer"
+              >
+                🚀 10문제 라운드 시작
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-extrabold text-slate-700 mb-2">문제 유형 선택 (10문제 중 2문제 철자 40초)</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[
+                  { id: "en2ko", label: "영 → 한 선다", sub: "선다8~12·철자40초" },
+                  { id: "ko2en", label: "한 → 영 선다", sub: "선다8~12·철자40초" },
+                  { id: "spell", label: "철자 입력", sub: "문항당 40초" }
+                ].map((m) => `
+                  <button
+                    onclick="setMode('${m.id}')"
+                    class="p-2 rounded-xl border text-left transition cursor-pointer ${
+                      state.mode === m.id
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white hover:bg-slate-100 text-slate-800 border-slate-200"
+                    }"
+                  >
+                    <div class="text-xs font-extrabold">${m.label}</div>
+                    <div class="text-[10px] mt-0.5 ${state.mode === m.id ? "text-slate-300" : "text-slate-500"}">${m.sub}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-extrabold text-slate-700 mb-2">난이도 필터 (중상 ${lvCounts["하"]} · 상 ${lvCounts["중"]} · 고1 ${lvCounts["상"]}개)</div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${[
+                  { id: "ALL", label: "전체" },
+                  { id: "하", label: "중상 (8초)" },
+                  { id: "중", label: "상 (10초)" },
+                  { id: "상", label: "고1 (12초)" }
+                ].map((f) => `
+                  <button
+                    onclick="setDiffFilter('${f.id}')"
+                    class="py-2 px-2 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
+                      state.difficultyFilter === f.id
+                        ? "bg-amber-500 text-white border-amber-500"
+                        : "bg-white hover:bg-slate-100 text-slate-800 border-slate-200"
+                    }"
+                  >
+                    ${f.label}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-bold text-amber-950 flex-wrap">
+              <span>🏆 0-Mistake 보상:</span>
+              <span>라운드 0오답 → 🌟 황금 과일(+50점)</span>
+              <span class="hidden sm:inline text-amber-400">|</span>
+              <span>세트 0오답 완주 → 👑 왕관 트로피(+80점)</span>
+            </div>
+            <button onclick="openGoalModal(false)" class="underline font-extrabold text-amber-900 hover:text-amber-700 cursor-pointer">도전과제 보기</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveRound() {
+      const r = state.round;
+      const q = r.questions[r.index];
+      const pct = Math.max(0, Math.min(100, (timeLeft / totalTime) * 100));
+      const lvBadge =
+        q.lv === "상"
+          ? "bg-rose-100 text-rose-800 border-rose-200"
+          : q.lv === "중"
+          ? "bg-amber-100 text-amber-800 border-amber-200"
+          : "bg-emerald-100 text-emerald-800 border-emerald-200";
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5 anim-pop">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-slate-900">${r.setTitle}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">문제 ${r.index + 1} / ${r.questions.length}</span>
+              ${
+                r.isRetryRound
+                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold">틀린 단어 재도전 (${r.questions.length}문제)</span>`
+                  : ""
+              }
+              <span class="px-2 py-0.5 rounded-full border font-extrabold ${lvBadge}">난이도 ${LVN[q.lv]}</span>
+              ${
+                q.qMode === "spell"
+                  ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-extrabold">⌨️ 철자 입력 (40초)</span>`
+                  : ""
+              }
+              <span class="px-2 py-0.5 rounded-full font-bold ${r.mistakes === 0 ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-600"}">
+                ${r.mistakes === 0 ? "🌟 0-Mistake 유지 중" : `오답 ${r.mistakes}회`}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="timer-text-label" class="font-black text-slate-800 tabular-nums">${Math.ceil(timeLeft)}초</span>
+              <button onclick="quitRoundToLobby()" class="text-slate-500 hover:text-slate-800 font-semibold cursor-pointer">중단</button>
+            </div>
+          </div>
+
+          <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="timer-bar-fill" class="h-full rounded-full transition-all duration-100 ${pct > 45 ? "bg-emerald-500" : pct > 20 ? "bg-amber-500" : "bg-rose-500"}" style="width:${pct}%"></div>
+          </div>
+
+          <div class="py-3 px-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">
+              ${
+                q.qMode === "spell"
+                  ? "한글 뜻을 보고 영어 철자를 입력하세요 (제한시간 40초)"
+                  : q.qMode === "en2ko"
+                  ? "영어 단어의 알맞은 뜻을 고르세요 (1~4)"
+                  : "한글 뜻에 알맞은 영어 단어를 고르세요 (1~4)"
+              }
+            </div>
+            <div class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              ${q.fruit} ${q.qMode === "en2ko" ? q.en : q.ko}
+            </div>
+            ${q.ex && (q.answered || q.qMode === "en2ko") ? `<p class="text-xs text-slate-500 mt-1.5 italic">"${q.ex}"</p>` : ""}
+          </div>
+
+          ${
+            q.qMode === "spell"
+              ? `
+                <form onsubmit="handleSpellSubmit(event)" class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="spell-input"
+                    type="text"
+                    ${q.answered ? "disabled" : ""}
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="영어 단어를 입력하세요..."
+                    class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-bold"
+                  />
+                  ${
+                    !q.answered
+                      ? `<button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer">정답 확인</button>`
+                      : ""
+                  }
+                </form>
+              `
+              : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${q.choices.map((choice, idx) => {
+                    const correctVal = q.qMode === "en2ko" ? q.ko : q.en;
+                    let btnStyle = "bg-white hover:bg-slate-50 border-slate-200 text-slate-800";
+                    if (q.answered) {
+                      if (choice === correctVal) {
+                        btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500";
+                      } else if (choice === q.userAnswer && !q.correct) {
+                        btnStyle = "bg-rose-50 border-rose-400 text-rose-900 anim-shake";
+                      } else {
+                        btnStyle = "bg-slate-50 border-slate-200 text-slate-400";
+                      }
+                    }
+                    return `
+                      <button
+                        ${q.answered ? "disabled" : ""}
+                        onclick="submitAnswer(${JSON.stringify(choice).replace(/"/g, "&quot;")}, false)"
+                        class="p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${btnStyle} ${q.answered ? "cursor-default" : "cursor-pointer"}"
+                      >
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="text-sm font-bold leading-snug">${choice}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              `
+          }
+
+          ${
+            q.answered
+              ? `
+                <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-slate-100 anim-pop">
+                  <div class="text-xs sm:text-sm font-extrabold ${q.correct ? "text-emerald-700" : "text-rose-700"}">
+                    ${q.reason} <span class="text-slate-500 font-semibold ml-1">(${q.en}: ${q.ko})</span>
+                  </div>
+                  <button
+                    onclick="nextQuestionOrFinish()"
+                    class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black transition cursor-pointer shrink-0"
+                  >
+                    ${r.index + 1 < r.questions.length ? "다음 문제 (Enter) →" : "수확 정산 보기 →"}
+                  </button>
+                </div>
+              `
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function renderRoundSummary() {
+      const s = state.lastSummary;
+      if (!s) return "";
+      const missedCount = Array.isArray(s.missedItems) ? s.missedItems.length : 0;
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4 anim-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-extrabold text-emerald-700">
+                  ${s.isRetryRound ? "틀린 단어 재도전 완료" : "라운드 완료"} · 수확 정산 & 단어 성적표
+                </span>
+                ${
+                  missedCount > 0
+                    ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">틀린 단어 ${missedCount}개</span>`
+                    : `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">0-Mistake 달성</span>`
+                }
+              </div>
+              <h2 class="text-xl font-black text-slate-900 mt-0.5">${s.setTitle} (${s.setTheme}) — ${s.correctCount}/${s.totalCount} 정답</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${
+                missedCount > 0
+                  ? `
+                    <button
+                      onclick="toggleMissedReviewInSummary()"
+                      class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold cursor-pointer"
+                    >
+                      ${state.showMissedReviewInSummary ? "틀린 단어 복습 접기" : `틀린 단어 ${missedCount}개 다시 보기`}
+                    </button>
+                    <button
+                      onclick="startWrongWordsRetry(${s.setId})"
+                      class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer"
+                    >
+                      🔁 틀린 단어 ${missedCount}개만 다시 풀기
+                    </button>
+                  `
+                  : ""
+              }
+              <button onclick="submitToForm()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">📤 결과 제출</button>
+              <button onclick="startRound(${s.setId})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                한 판 더 하기
+              </button>
+              <button onclick="backToLobby()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer">
+                세트 홈
+              </button>
+            </div>
+          </div>
+
+          ${
+            s.earnedGoldenFruit || s.earnedCrownTrophy
+              ? `
+                <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-300 anim-gold flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">${s.earnedCrownTrophy ? "👑" : "🌟"}</span>
+                    <div>
+                      <div class="text-sm font-black text-amber-950">
+                        ${s.earnedCrownTrophy ? "왕관 트로피 & 황금 과일 퍼펙트 달성!" : "황금 과일 수확 성공! (0-Mistake 라운드)"}
+                      </div>
+                      <div class="text-xs text-amber-800">보너스 점수 +${s.roundBonus}점이 누적 점수에 반영되었습니다.</div>
+                    </div>
+                  </div>
+                </div>
+              `
+              : ""
+          }
+
+          ${
+            missedCount > 0 && state.showMissedReviewInSummary
+              ? `
+                <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm font-black text-rose-950">
+                      📌 틀린 단어 다시 살펴보기 (${missedCount}개)
+                    </div>
+                    <span class="text-[11px] font-bold text-rose-700">내 답안과 정답·예문을 꼭 확인하세요</span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    ${s.missedItems.map((m) => `
+                      <div class="p-3 rounded-xl bg-white border border-rose-200/90 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span>${m.fruit}</span>
+                            <span class="text-sm font-black text-slate-900 truncate">${m.en}</span>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-600">${LVN[m.lv]}</span>
+                          </div>
+                          <span class="text-xs font-extrabold text-emerald-700 shrink-0">${m.ko}</span>
+                        </div>
+                        <div class="text-xs flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                          <span class="text-rose-700 font-bold">내 답: ${m.userAnswer}</span>
+                          <span class="text-slate-700 font-bold">정답: ${m.qMode === "en2ko" ? m.ko : m.en}</span>
+                        </div>
+                        ${m.ex ? `<p class="text-[11px] text-slate-500 italic">"${m.ex}"</p>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `
+              : ""
+          }
+
+          <div class="max-h-60 overflow-y-auto custom-scroll border border-slate-200/80 rounded-xl divide-y divide-slate-100">
+            ${s.results.map((item, idx) => `
+              <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-bold text-slate-400 w-5">${idx + 1}.</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-600">${LVN[item.lv]}</span>
+                  <span class="font-extrabold text-slate-900 truncate">${item.en}</span>
+                  <span class="text-slate-500 truncate">- ${item.ko}</span>
+                </div>
+                <span class="font-extrabold shrink-0 ${item.correct ? "text-emerald-600" : "text-rose-600"}">
+                  ${item.correct ? `정답 (+${item.pointsEarned})` : `오답 (${item.userAnswer})`}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBottomManagementPanel() {
+      const curSet = getCurrentSet();
+      const filteredWords = curSet.words.filter((w) => {
+        const matchesLv = state.editorLevel === "ALL" || w.lv === state.editorLevel;
+        const q = state.editorSearch.trim().toLowerCase();
+        const matchesQ = !q || w.en.toLowerCase().includes(q) || w.ko.toLowerCase().includes(q);
+        return matchesLv && matchesQ;
+      });
+
+      return `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-1.5">
+              ${[
+                { id: "manage", label: "세트 관리 & 초기화" },
+                { id: "editor", label: `단어 추가/수정 (${curSet.words.length})` },
+                { id: "export", label: "결과 내보내기" }
+              ].map((t) => `
+                <button
+                  onclick="setPanelTab('${t.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                    state.activePanelTab === t.id
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  }"
+                >
+                  ${t.label}
+                </button>
+              `).join("")}
+            </div>
+            <span class="text-[11px] text-slate-500">브라우저(localStorage) 자동 저장</span>
+          </div>
+
+          ${
+            state.activePanelTab === "manage"
+              ? `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                  <div class="text-xs space-y-1">
+                    <div class="font-extrabold text-slate-900">${curSet.title} · ${curSet.theme}</div>
+                    <div class="text-slate-600">
+                      완료 라운드: <strong>${curSet.completedRounds}회</strong> ·
+                      황금 과일 라운드: <strong>${curSet.perfectRounds}회</strong> ·
+                      왕관 트로피: <strong>${curSet.perfectSetCount}회</strong>
+                    </div>
+                  </div>
+                  <button
+                    onclick="resetCurrentSet()"
+                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold transition cursor-pointer shrink-0"
+                  >
+                    현재 세트 기록 초기화
+                  </button>
+                </div>
+              `
+              : ""
+          }
+
+          ${
+            state.activePanelTab === "editor"
+              ? `
+                <div class="space-y-3">
+                  <form onsubmit="addWordToCurrentSet(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+                    <input
+                      type="text"
+                      value="${state.newWord.en.replace(/"/g, "&quot;")}"
+                      oninput="state.newWord.en = this.value"
+                      placeholder="영어 단어 (예: achieve)"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                    />
+                    <input
+                      type="text"
+                      value="${state.newWord.ko.replace(/"/g, "&quot;")}"
+                      oninput="state.newWord.ko = this.value"
+                      placeholder="한글 뜻 (예: 달성하다)"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                    />
+                    <select
+                      onchange="state.newWord.lv = this.value"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                    >
+                      <option value="하" ${state.newWord.lv === "하" ? "selected" : ""}>난이도 중상 (8초)</option>
+                      <option value="중" ${state.newWord.lv === "중" ? "selected" : ""}>난이도 상 (10초)</option>
+                      <option value="상" ${state.newWord.lv === "상" ? "selected" : ""}>난이도 고1 (12초)</option>
+                    </select>
+                    <input
+                      type="text"
+                      value="${state.newWord.ex.replace(/"/g, "&quot;")}"
+                      oninput="state.newWord.ex = this.value"
+                      placeholder="예문 (선택)"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                    />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
+                      + 단어 추가
+                    </button>
+                  </form>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      id="editor-search" value="${state.editorSearch.replace(/"/g, "&quot;")}"
+                      oninput="state.editorSearch = this.value; render();"
+                      placeholder="단어 또는 뜻 검색..."
+                      class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-56"
+                    />
+                    <div class="flex items-center gap-1">
+                      ${["ALL", "하", "중", "상"].map((lv) => `
+                        <button
+                          onclick="state.editorLevel = '${lv}'; render();"
+                          class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${state.editorLevel === lv ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}"
+                        >
+                          ${lv === "ALL" ? "전체" : LVN[lv]}
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+
+                  <div class="max-h-52 overflow-y-auto custom-scroll border border-slate-200/80 rounded-xl divide-y divide-slate-100">
+                    ${filteredWords.slice(0, 100).map((w) => {
+                      const isEditing = state.editingWordId === w.id;
+                      if (isEditing) {
+                        return `
+                          <div class="p-2 flex flex-wrap items-center gap-2 bg-amber-50/60 text-xs">
+                            <input id="edit-en-${w.id}" value="${w.en.replace(/"/g, "&quot;")}" class="px-2 py-1 rounded border border-slate-300 font-bold w-32" />
+                            <input id="edit-ko-${w.id}" value="${w.ko.replace(/"/g, "&quot;")}" class="px-2 py-1 rounded border border-slate-300 flex-1 min-w-32" />
+                            <select id="edit-lv-${w.id}" class="px-2 py-1 rounded border border-slate-300 font-bold">
+                              <option value="하" ${w.lv === "하" ? "selected" : ""}>중상</option>
+                              <option value="중" ${w.lv === "중" ? "selected" : ""}>상</option>
+                              <option value="상" ${w.lv === "상" ? "selected" : ""}>고1</option>
+                            </select>
+                            <button onclick="saveEditedWord('${w.id}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">저장</button>
+                            <button onclick="state.editingWordId = null; render();" class="px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-bold cursor-pointer">취소</button>
+                          </div>
+                        `;
+                      }
+                      return `
+                        <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-600">${LVN[w.lv]}</span>
+                            <span class="font-extrabold text-slate-900">${w.en}</span>
+                            <span class="text-slate-600 truncate">${w.ko}</span>
+                            ${w.mastered ? `<span class="text-emerald-600 font-bold">✓</span>` : ""}
+                            ${w.wrongCount > 0 ? `<span class="text-rose-600 font-bold">오답 ${w.wrongCount}</span>` : ""}
+                          </div>
+                          <button onclick="state.editingWordId = '${w.id}'; render();" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold shrink-0 cursor-pointer">
+                            수정
+                          </button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `
+              : ""
+          }
+
+          ${
+            state.activePanelTab === "export"
+              ? `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                  <div class="text-xs text-slate-600">
+                    현재 점수, 티어, 황금 과일/왕관 트로피, 최근 라운드 정산 내역을 복사하거나 파일(.txt)로 내려받을 수 있습니다.
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="exportReport('copy')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+                      결과 복사
+                    </button>
+                    <button onclick="exportReport('txt')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
+                      .TXT 다운로드
+                    </button>
+                    <button onclick="exportProgress()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer">진도 저장</button>
+                    <label class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-extrabold cursor-pointer">진도 불러오기<input type="file" accept=".json" class="hidden" onchange="importProgress(this.files[0]); this.value=''" /></label>
+                  </div>
+                </div>
+              `
+              : ""
+          }
+        </section>
+      `;
+    }
+
+    function render() {
+      const toastHtml = state.toast
+        ? `
+          <div class="fixed bottom-4 right-4 z-50 anim-pop px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold text-white ${
+            state.toast.tone === "success" ? "bg-emerald-600" : state.toast.tone === "warn" ? "bg-amber-600" : "bg-slate-900"
+          }">
+            ${state.toast.msg}
+          </div>
+        `
+        : "";
+
+      const keep = ["spell-input", "editor-search"].map((id) => { const e = document.getElementById(id); return e && { id, v: e.value, f: document.activeElement === e, p: e.selectionStart, q: state.round ? state.round.index : -1 }; }).filter(Boolean);
+      document.getElementById("app").innerHTML = `
+        ${renderTopBar()}
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex flex-col lg:flex-row gap-4 items-start">
+          ${renderLeftSetPanel()}
+          <div class="flex-1 w-full space-y-4 min-w-0">
+            ${state.round ? renderActiveRound() : state.lastSummary ? renderRoundSummary() : renderLobby()}
+            ${renderBottomManagementPanel()}
+          </div>
+        </main>
+        ${renderGoalModal()}
+        ${toastHtml}
+      `;
+
+      keep.forEach((k) => {
+        const e = document.getElementById(k.id);
+        if (!e || e.disabled) return;
+        if (k.id === "spell-input" && !(state.round && k.q === state.round.index && !state.round.questions[k.q].answered)) return;
+        e.value = k.v;
+        if (k.f) { e.focus(); try { e.setSelectionRange(k.p, k.p); } catch {} }
+      });
+
+      if (state.round) {
+        const q = state.round.questions[state.round.index];
+        if (q && q.qMode === "spell" && !q.answered) {
+          const inp = document.getElementById("spell-input");
+          if (inp) inp.focus();
+        }
+        updateTimerBarOnly();
+      }
+    }
+
+    // =========================================================================
+    // 6. Global Event Bindings & Immediate Playable Entry
+    // =========================================================================
+    window.selectSet = (id) => {
+      clearTimer();
+      state.round = null;
+      state.lastSummary = null;
+      state.currentSetId = id;
+      saveState();
+      render();
+    };
+    window.setMode = (m) => {
+      state.mode = m;
+      saveState();
+      render();
+    };
+    window.setDiffFilter = (f) => {
+      state.difficultyFilter = f;
+      saveState();
+      render();
+    };
+    window.startRound = startRound;
+    window.startWrongWordsRetry = startWrongWordsRetry;
+    window.toggleMissedReviewInSummary = () => {
+      state.showMissedReviewInSummary = !state.showMissedReviewInSummary;
+      render();
+    };
+    window.submitAnswer = submitAnswer;
+    window.handleSpellSubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("spell-input");
+      submitAnswer(inp ? inp.value : "", false);
+    };
+    window.nextQuestionOrFinish = nextQuestionOrFinish;
+    window.quitRoundToLobby = () => {
+      clearTimer();
+      state.round = null;
+      render();
+    };
+    window.backToLobby = () => {
+      state.lastSummary = null;
+      render();
+    };
+    window.setPanelTab = (tab) => {
+      state.activePanelTab = tab;
+      render();
+    };
+    window.resetCurrentSet = resetCurrentSet;
+    window.addWordToCurrentSet = addWordToCurrentSet;
+    window.saveEditedWord = saveEditedWord;
+    window.exportReport = exportReport;
+    window.openGoalModal = openGoalModal;
+    window.closeGoalModal = closeGoalModal;
+
+    if (state.isFirstVisitGoal) state.showGoalModal = true;
+    render();
+  </script>
+</body>
+</html>
