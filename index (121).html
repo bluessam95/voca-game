@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중3 영단어 과일 수확 챌린지</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-kr: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      font-family: var(--font-kr);
+      background:
+        radial-gradient(circle at 6% 8%, rgba(251, 191, 36, 0.16), transparent 34%),
+        radial-gradient(circle at 94% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(5px); }
+      75% { opacity: 1; transform: scale(1.02) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    .anim-pop { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-shake { animation: shakeX 0.34s ease-in-out; }
+    .anim-gold { animation: pulseGold 1.8s infinite; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Vocabulary & Set Data (20 Sets x 60 Words = 1,200 Words)
+    // Rule: Verbs stay in base form; -ing/-ed participles appear when used as adjectives.
+    // Rule: Nouns use singular forms only.
+    // Rule: Each word appears at most 3 times within a single set.
+    // =========================================================================
+    const BASE_SEEDS = [
+      { en: "environment", ko: "환경", lv: "하", ex: "We must protect our natural environment.", forms: { ly: { en: "environmentally", ko: "환경적으로 (부사형)" } } },
+      { en: "achieve", ko: "달성하다, 이루다", lv: "중", ex: "She worked hard to achieve her goal.", forms: {} },
+      { en: "consequence", ko: "결과, 여파", lv: "상", ex: "Every action has a consequence.", forms: {} },
+      { en: "benefit", ko: "이익, 혜택", lv: "하", ex: "Regular exercise has a clear benefit.", forms: {} },
+      { en: "consider", ko: "고려하다, 여기다", lv: "하", ex: "Please consider joining our science club.", forms: {} },
+      { en: "volunteer", ko: "자원봉사하다", lv: "하", ex: "Students volunteer at the animal shelter.", forms: {} },
+      { en: "participate", ko: "참여하다, 참가하다", lv: "중", ex: "Everyone can participate in the contest.", forms: {} },
+      { en: "influence", ko: "영향을 미치다", lv: "중", ex: "Books have a strong influence on us.", forms: {} },
+      { en: "efficient", ko: "효율적인", lv: "중", ex: "Solar panels are an efficient energy source.", forms: { ly: { en: "efficiently", ko: "효율적으로 (부사형)" } } },
+      { en: "resource", ko: "자원, 자료", lv: "하", ex: "Water is a precious natural resource.", forms: {} },
+      { en: "persuade", ko: "설득하다", lv: "중", ex: "He persuaded his friends to recycle.", forms: {} },
+      { en: "tradition", ko: "전통, 관습", lv: "하", ex: "Sharing rice cake soup is a New Year tradition.", forms: {} },
+      { en: "community", ko: "지역사회, 공동체", lv: "하", ex: "Our community planted trees along the river.", forms: {} },
+      { en: "opportunity", ko: "기회", lv: "하", ex: "This trip is a great opportunity to learn.", forms: {} },
+      { en: "responsible", ko: "책임감 있는", lv: "하", ex: "We are responsible for our choices.", forms: { ly: { en: "responsibly", ko: "책임감 있게 (부사형)" } } },
+      { en: "discover", ko: "발견하다", lv: "하", ex: "Scientists discover new facts through research.", forms: {} },
+      { en: "improve", ko: "향상시키다, 개선하다", lv: "하", ex: "Reading daily helps improve your vocabulary.", forms: { ing: { en: "improving", ko: "향상시키는 (형용사)" } } },
+      { en: "encourage", ko: "격려하다, 장려하다", lv: "중", ex: "Teachers encourage students to ask questions.", forms: { ing: { en: "encouraging", ko: "격려가 되는 (형용사)" } } },
+      { en: "solution", ko: "해결책", lv: "하", ex: "We need a creative solution to this problem.", forms: {} },
+      { en: "preserve", ko: "보존하다, 지키다", lv: "상", ex: "We must preserve historic buildings.", forms: { ed: { en: "preserved", ko: "보존된 (형용사)" } } },
+      { en: "culture", ko: "문화", lv: "하", ex: "Music connects people across cultures.", forms: {} },
+      { en: "prevent", ko: "예방하다, 막다", lv: "하", ex: "Washing hands helps prevent illness.", forms: {} },
+      { en: "contribute", ko: "기여하다, 공헌하다", lv: "상", ex: "Small habits contribute to big changes.", forms: {} },
+      { en: "necessary", ko: "필요한, 필수의", lv: "하", ex: "Sleep is necessary for good health.", forms: { ly: { en: "necessarily", ko: "반드시 ~인 것은 아니게 (부사형)" } } },
+      { en: "explore", ko: "탐험하다, 탐구하다", lv: "중", ex: "We explore new ideas together in class.", forms: { er: { en: "explorer", ko: "탐험가" } } },
+      { en: "advantage", ko: "장점, 유리한 점", lv: "하", ex: "Learning a second language is an advantage.", forms: {} },
+      { en: "recognize", ko: "알아보다, 인정하다", lv: "중", ex: "I recognize that song right away.", forms: {} },
+      { en: "challenge", ko: "도전, 난제", lv: "하", ex: "Climbing the mountain was a tough challenge.", forms: { ing: { en: "challenging", ko: "도전적인 (형용사)" } } },
+      { en: "predict", ko: "예측하다, 예보하다", lv: "중", ex: "It is hard to predict the weather.", forms: {} },
+      { en: "confident", ko: "자신감 있는", lv: "중", ex: "She felt confident before the speech.", forms: { ly: { en: "confidently", ko: "자신감 있게 (부사형)" } } },
+      { en: "reduce", ko: "줄이다, 감소시키다", lv: "하", ex: "Using a tumbler helps reduce plastic waste.", forms: { ed: { en: "reduced", ko: "감소된, 줄어든 (형용사)" } } },
+      { en: "symbol", ko: "상징", lv: "하", ex: "The dove is a symbol of peace.", forms: {} },
+      { en: "patient", ko: "인내심 있는; 환자", lv: "중", ex: "Be patient when learning a new skill.", forms: { ly: { en: "patiently", ko: "인내심 있게 (부사형)" } } },
+      { en: "compare", ko: "비교하다", lv: "하", ex: "Compare the two plans carefully.", forms: {} },
+      { en: "curious", ko: "호기심이 많은", lv: "중", ex: "Children are naturally curious about stars.", forms: { ly: { en: "curiously", ko: "호기심 있게 (부사형)" } } },
+      { en: "protect", ko: "보호하다", lv: "하", ex: "Sunglasses protect your eyes from the sun.", forms: {} },
+      { en: "communicate", ko: "소통하다, 의사소통하다", lv: "중", ex: "We communicate with friends every day.", forms: {} },
+      { en: "creative", ko: "창의적인", lv: "하", ex: "She came up with a creative idea.", forms: { ly: { en: "creatively", ko: "창의적으로 (부사형)" } } },
+      { en: "avoid", ko: "피하다", lv: "중", ex: "Try to avoid making careless mistakes.", forms: {} },
+      { en: "effort", ko: "노력, 수고", lv: "하", ex: "Success takes time and effort.", forms: {} },
+      { en: "habit", ko: "습관", lv: "하", ex: "Drinking water in the morning is a good habit.", forms: {} },
+      { en: "local", ko: "지역의, 현지의", lv: "하", ex: "We bought fresh fruit at the local market.", forms: { ly: { en: "locally", ko: "지역에서, 현지에 (부사형)" } } },
+      { en: "support", ko: "지지하다, 지원하다", lv: "하", ex: "Family members support one another.", forms: {} },
+      { en: "decide", ko: "결정하다", lv: "하", ex: "We decide to start at nine.", forms: {} },
+      { en: "prepare", ko: "준비하다", lv: "하", ex: "Students prepare for the school festival.", forms: { ed: { en: "prepared", ko: "준비된 (형용사)" } } },
+      { en: "express", ko: "표현하다", lv: "하", ex: "Art helps people express their feelings.", forms: {} },
+      { en: "connect", ko: "연결하다", lv: "하", ex: "Bridges connect the two islands.", forms: { ed: { en: "connected", ko: "연결된 (형용사)" } } },
+      { en: "imagine", ko: "상상하다", lv: "하", ex: "Imagine living in a smart city.", forms: {} },
+      { en: "valuable", ko: "소중한, 귀중한", lv: "중", ex: "Time is more valuable than money.", forms: {} },
+      { en: "increase", ko: "증가하다, 늘리다", lv: "하", ex: "Interest in space travel continues to increase.", forms: { ing: { en: "increasing", ko: "증가하는 (형용사)" } } },
+      { en: "depend", ko: "의존하다, 달려 있다", lv: "하", ex: "Plans depend on tomorrow's weather.", forms: {} },
+      { en: "provide", ko: "제공하다", lv: "하", ex: "The school provides free tablets.", forms: {} },
+      { en: "realize", ko: "깨닫다, 실현하다", lv: "중", ex: "I realize how important sleep is.", forms: {} },
+      { en: "respect", ko: "존중하다", lv: "하", ex: "We should respect different opinions.", forms: {} },
+      { en: "experience", ko: "경험하다", lv: "하", ex: "Travel gives us unforgettable experiences.", forms: { ed: { en: "experienced", ko: "숙련된, 경험이 풍부한 (형용사)" } } },
+      { en: "create", ko: "만들어내다, 창조하다", lv: "하", ex: "They create short films together.", forms: { ing: { en: "creating", ko: "창의적인, 만들어내는 (형용사)" } } },
+      { en: "solve", ko: "해결하다, 풀다", lv: "하", ex: "Can you solve this math puzzle?", forms: {} },
+      { en: "develop", ko: "발달하다, 개발하다", lv: "하", ex: "New technology develops rapidly.", forms: { ed: { en: "developed", ko: "발달한, 선진의 (형용사)" }, ing: { en: "developing", ko: "발전 중인 (형용사)" } } },
+      { en: "succeed", ko: "성공하다", lv: "중", ex: "If you keep trying, you will succeed.", forms: {} },
+      { en: "gather", ko: "모으다, 모이다", lv: "중", ex: "Friends gather in the school yard.", forms: {} }
+    ];
+
+    const ADJECTIVE_PARTICIPLE_KEYS = ["ing", "ed"];
+    const OTHER_DERIVATIVE_KEYS = ["ly", "er"];
+
+    const SET_THEMES = [
+      "일상과 생활습관", "학교와 배움", "환경과 자연보호", "감정과 마음가짐",
+      "사회와 공동체", "문화와 전통", "과학과 기술", "건강과 운동",
+      "진로와 도전", "소통과 관계", "여행과 탐험", "경제와 선택",
+      "시간과 변화", "예술과 표현", "안전과 예방", "미래와 상상",
+      "협력과 리더십", "정보와 미디어", "공정과 책임", "성장과 성취"
+    ];
+
+    const FRUIT_ICONS = ["🍎", "🍓", "🍊", "🍇", "🍑", "🍒", "🥝", "🍍", "🫐", "🍉"];
+    const LEVELS_ORDER = ["하", "중", "상"];
+    const MC_TIME_BY_LEVEL = { "하": 8, "중": 10, "상": 12 };
+    const SPELL_TIME_SECONDS = 40;
+    const MAX_PER_SET_REPETITION = 3;
+    const STORAGE_KEY = "m3_voca_fruit_harvest_preview_v1";
+    const INTRO_SEEN_KEY = "m3_voca_intro_seen_preview_v1";
+
+    function normalizeEnglishText(val) {
+      return String(val || "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
+    }
+
+    function normalizeSpellingAnswer(val) {
+      return normalizeEnglishText(val).toLowerCase();
+    }
+
+    function validateBaseSeedEntry(seed) {
+      if (!seed || typeof seed !== "object") return false;
+      return Boolean(normalizeEnglishText(seed.en) && String(seed.ko || "").trim());
+    }
+
+    function resolveWordEntry(seed, setIndex, slotIndex) {
+      const cleanEn = normalizeEnglishText(seed.en);
+      const cleanKo = String(seed.ko || "").trim();
+      const cleanEx = normalizeEnglishText(seed.ex) || `This is an example with ${cleanEn}.`;
+      const lv = LEVELS_ORDER.includes(seed.lv) ? seed.lv : LEVELS_ORDER[slotIndex % 3];
+      const forms = seed.forms && typeof seed.forms === "object" ? seed.forms : {};
+
+      if (setIndex === 0) {
+        return { en: cleanEn, ko: cleanKo, lv, ex: cleanEx };
+      }
+
+      const candidateKeys = [
+        ...ADJECTIVE_PARTICIPLE_KEYS.filter((k) => forms[k] && normalizeEnglishText(forms[k].en)),
+        ...OTHER_DERIVATIVE_KEYS.filter((k) => forms[k] && normalizeEnglishText(forms[k].en))
+      ];
+
+      if (candidateKeys.length > 0) {
+        const chosenKey = candidateKeys[(setIndex + slotIndex) % candidateKeys.length];
+        const chosenForm = forms[chosenKey];
+        return {
+          en: normalizeEnglishText(chosenForm.en),
+          ko: String(chosenForm.ko || cleanKo).trim(),
+          lv,
+          ex: cleanEx
+        };
+      }
+
+      return { en: cleanEn, ko: cleanKo, lv, ex: cleanEx };
+    }
+
+    function buildInitialSets() {
+      const validSeeds = BASE_SEEDS.filter(validateBaseSeedEntry);
+      const sets = [];
+
+      for (let s = 0; s < 20; s++) {
+        const words = [];
+        const setWordFreq = new Map();
+
+        for (let i = 0; i < 60; i++) {
+          let chosenSeed = validSeeds[(i + s * 3) % validSeeds.length];
+          let resolved = resolveWordEntry(chosenSeed, s, i);
+          let normKey = normalizeSpellingAnswer(resolved.en);
+
+          if ((setWordFreq.get(normKey) || 0) >= MAX_PER_SET_REPETITION) {
+            for (let offset = 1; offset <= validSeeds.length; offset++) {
+              const altSeed = validSeeds[(i + s * 3 + offset) % validSeeds.length];
+              const altResolved = resolveWordEntry(altSeed, s, i + offset);
+              const altKey = normalizeSpellingAnswer(altResolved.en);
+              if ((setWordFreq.get(altKey) || 0) < MAX_PER_SET_REPETITION) {
+                chosenSeed = altSeed;
+                resolved = altResolved;
+                normKey = altKey;
+                break;
+              }
+            }
+          }
+
+          setWordFreq.set(normKey, (setWordFreq.get(normKey) || 0) + 1);
+
+          words.push({
+            id: `s${s + 1}-w${i + 1}`,
+            en: resolved.en,
+            ko: resolved.ko,
+            lv: LEVELS_ORDER[i % 3],
+            ex: resolved.ex,
+            fruit: FRUIT_ICONS[(s + i) % FRUIT_ICONS.length],
+            mastered: false,
+            wrongCount: 0,
+            correctCount: 0
+          });
+        }
+
+        sets.push({
+          id: s + 1,
+          title: `세트 ${s + 1}`,
+          theme: SET_THEMES[s],
+          words,
+          completedRounds: 0,
+          perfectRounds: 0,
+          perfectSetCount: 0,
+          setMistakes: 0,
+          setAnswered: 0,
+          setCompletedOnce: false
+        });
+      }
+
+      return sets;
+    }
+
+    // =========================================================================
+    // 2. State & Persistence
+    // =========================================================================
+    function getTier(score) {
+      if (score >= 1200) return { name: "마스터", icon: "👑", badgeClass: "bg-amber-100 text-amber-900 border-amber-300" };
+      if (score >= 600)  return { name: "열매",   icon: "🍓", badgeClass: "bg-rose-100 text-rose-800 border-rose-300" };
+      if (score >= 250)  return { name: "새싹",   icon: "🌱", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300" };
+      return                    { name: "씨앗",   icon: "🌰", badgeClass: "bg-stone-200 text-stone-800 border-stone-300" };
+    }
+
+    function loadIntroSeen() {
+      try { return localStorage.getItem(INTRO_SEEN_KEY) === "1"; } catch { return false; }
+    }
+
+    function saveIntroSeen() {
+      try { localStorage.setItem(INTRO_SEEN_KEY, "1"); } catch {}
+    }
+
+    function createDefaultState() {
+      return {
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        goldenFruits: 0,
+        crownTrophies: 0,
+        totalRoundsCompleted: 0,
+        totalPerfectRounds: 0,
+        totalPerfectSets: 0,
+        currentSetId: 1,
+        mode: "en2ko",
+        difficultyFilter: "ALL",
+        sets: buildInitialSets(),
+        round: null,
+        lastSummary: null,
+        showMissedReviewInSummary: true,
+        activePanelTab: "manage",
+        editorSearch: "",
+        editorLevel: "ALL",
+        editingWordId: null,
+        newWord: { en: "", ko: "", lv: "중", ex: "" },
+        toast: null,
+        showGoalModal: false,
+        isFirstVisitGoal: !loadIntroSeen()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          sets: Array.isArray(parsed.sets) && parsed.sets.length === 20 ? parsed.sets : def.sets,
+          round: null,
+          toast: null,
+          showGoalModal: false,
+          isFirstVisitGoal: !loadIntroSeen()
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let timerId = null;
+    let timeLeft = 0;
+    let totalTime = 0;
+
+    function saveState() {
+      try {
+        const { round, toast, showGoalModal, isFirstVisitGoal, ...persistable } = state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
+      } catch {}
+    }
+
+    function showToast(msg, tone = "info") {
+      state.toast = { msg, tone };
+      render();
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 2600);
+    }
+
+    function openGoalModal(asFirstTime = false) {
+      state.showGoalModal = true;
+      state.isFirstVisitGoal = asFirstTime;
+      render();
+    }
+
+    function closeGoalModal(markSeen = true) {
+      if (markSeen) {
+        saveIntroSeen();
+        state.isFirstVisitGoal = false;
+      }
+      state.showGoalModal = false;
+      render();
+    }
+
+    function clearTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function getCurrentSet() {
+      return state.sets.find((s) => s.id === state.currentSetId) || state.sets[0];
+    }
+
+    function getQuestionDuration(qMode, lv) {
+      return qMode === "spell" ? SPELL_TIME_SECONDS : (MC_TIME_BY_LEVEL[lv] || 10);
+    }
+
+    function getCompletedSetsCount() {
+      return state.sets.filter((s) => s.words.every((w) => w.mastered)).length;
+    }
+
+    function getTotalMasteredCount() {
+      return state.sets.reduce((acc, s) => acc + s.words.filter((w) => w.mastered).length, 0);
+    }
+
+    function getMissedWordsInSet(setObj) {
+      if (!setObj || !Array.isArray(setObj.words)) return [];
+      return setObj.words.filter((w) => (w.wrongCount || 0) > 0);
+    }
+
+    function getAchievements() {
+      const completedSets = getCompletedSetsCount();
+      return [
+        { id: "first-round", title: "첫 수확 완주", desc: "10문제 1라운드 1회 완주하기", progress: `${Math.min(state.totalRoundsCompleted, 1)}/1`, done: state.totalRoundsCompleted >= 1, reward: "정산 리포트 해금" },
+        { id: "golden-fruit", title: "무오답 라운드 장인", desc: "라운드를 0-mistake로 마쳐 황금 과일 획득", progress: `${state.goldenFruits}개 획득`, done: state.goldenFruits >= 1, reward: "🌟 황금 과일 (+50점)" },
+        { id: "crown-trophy", title: "세트 퍼펙트 마스터", desc: "한 세트를 0-mistake로 완주해 왕관 트로피 획득", progress: `${state.crownTrophies}개 획득`, done: state.crownTrophies >= 1, reward: "👑 왕관 트로피 (+80점)" },
+        { id: "combo-10", title: "집중력 콤보 10", desc: "연속 10문제 정답 달성하기", progress: `${Math.min(state.maxCombo, 10)}/10`, done: state.maxCombo >= 10, reward: "연속 보너스 점수" },
+        { id: "sets-5", title: "과수원 5세트 정복", desc: "5개 세트의 단어를 모두 마스터하기", progress: `${Math.min(completedSets, 5)}/5`, done: completedSets >= 5, reward: "새싹/열매 티어 도약" },
+        { id: "sets-20", title: "중3 어휘 1,200단어 마스터", desc: "전체 20개 세트(1,200단어) 완주하기", progress: `${completedSets}/20`, done: completedSets >= 20, reward: "👑 마스터 칭호" }
+      ];
+    }
+
+    // =========================================================================
+    // 3. Round Builder & Gameplay Engine
+    // =========================================================================
+    function buildQuestionsFromWords(setObj, selectedWords, baseMode, spellCountPerRound = 2) {
+      const allKoPool = Array.from(new Set(state.sets.flatMap((s) => s.words.map((w) => w.ko))));
+      const allEnPool = Array.from(new Set(state.sets.flatMap((s) => s.words.map((w) => w.en))));
+
+      const spellIndices = new Set();
+      if (baseMode === "spell") {
+        for (let i = 0; i < selectedWords.length; i++) spellIndices.add(i);
+      } else if (selectedWords.length >= 2 && spellCountPerRound > 0) {
+        const targetSpellCount = Math.min(spellCountPerRound, selectedWords.length);
+        const candidates = selectedWords.map((_, idx) => idx).sort(() => Math.random() - 0.5);
+        for (let i = 0; i < targetSpellCount; i++) spellIndices.add(candidates[i]);
+      }
+
+      return selectedWords.map((w, idx) => {
+        const qMode = spellIndices.has(idx) ? "spell" : baseMode;
+        let choices = [];
+        if (qMode === "en2ko") {
+          const distractors = allKoPool.filter((k) => k !== w.ko).sort(() => Math.random() - 0.5).slice(0, 3);
+          choices = [w.ko, ...distractors].sort(() => Math.random() - 0.5);
+        } else if (qMode === "ko2en") {
+          const distractors = allEnPool.filter((e) => e !== w.en).sort(() => Math.random() - 0.5).slice(0, 3);
+          choices = [w.en, ...distractors].sort(() => Math.random() - 0.5);
+        }
+        return {
+          qIndex: idx,
+          wordId: w.id,
+          en: w.en,
+          ko: w.ko,
+          lv: w.lv,
+          ex: w.ex,
+          fruit: w.fruit,
+          qMode,
+          choices,
+          answered: false,
+          correct: false,
+          userAnswer: "",
+          reason: "",
+          pointsEarned: 0
+        };
+      });
+    }
+
+    function startRound(setId = state.currentSetId, overrideMode = null) {
+      clearTimer();
+      state.currentSetId = setId;
+      state.lastSummary = null;
+      state.showMissedReviewInSummary = true;
+      const setObj = getCurrentSet();
+      const mode = overrideMode || state.mode;
+      state.mode = mode;
+
+      let pool = setObj.words;
+      if (state.difficultyFilter !== "ALL") {
+        const filtered = setObj.words.filter((w) => w.lv === state.difficultyFilter);
+        if (filtered.length >= 4) pool = filtered;
+      }
+
+      const weighted = [...pool].sort((a, b) => {
+        const scoreA = (a.mastered ? 2 : 0) - a.wrongCount * 1.5 + (Math.random() - 0.5) * 2.2;
+        const scoreB = (b.mastered ? 2 : 0) - b.wrongCount * 1.5 + (Math.random() - 0.5) * 2.2;
+        return scoreA - scoreB;
+      });
+
+      const selectedWords = weighted.slice(0, Math.min(10, weighted.length));
+      while (selectedWords.length < 10 && setObj.words.length > 0) {
+        selectedWords.push(setObj.words[Math.floor(Math.random() * setObj.words.length)]);
+      }
+
+      const questions = buildQuestionsFromWords(setObj, selectedWords, mode, 2);
+
+      state.round = {
+        setId: setObj.id,
+        setTitle: setObj.title,
+        setTheme: setObj.theme,
+        mode,
+        isRetryRound: false,
+        questions,
+        index: 0,
+        mistakes: 0,
+        results: []
+      };
+
+      render();
+      startQuestionTimer();
+      saveState();
+    }
+
+    function buildFocusedRetryWords(setObj, summaryMissedItems) {
+      const byId = new Map(setObj.words.map((w) => [w.id, w]));
+      const byEn = new Map(setObj.words.map((w) => [normalizeSpellingAnswer(w.en), w]));
+      const picked = [];
+      const seenKeys = new Set();
+
+      if (Array.isArray(summaryMissedItems)) {
+        summaryMissedItems.forEach((m) => {
+          const found = (m.wordId && byId.get(m.wordId)) || byEn.get(normalizeSpellingAnswer(m.en));
+          if (found) {
+            const k = found.id || normalizeSpellingAnswer(found.en);
+            if (!seenKeys.has(k)) {
+              seenKeys.add(k);
+              picked.push(found);
+            }
+          }
+        });
+      }
+
+      if (picked.length === 0) {
+        const setMissed = [...setObj.words]
+          .filter((w) => (w.wrongCount || 0) > 0)
+          .sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0));
+        setMissed.forEach((w) => {
+          const k = w.id || normalizeSpellingAnswer(w.en);
+          if (!seenKeys.has(k)) {
+            seenKeys.add(k);
+            picked.push(w);
+          }
+        });
+      }
+
+      return picked;
+    }
+
+    function startWrongWordsRetry(setId = state.currentSetId) {
+      clearTimer();
+      state.currentSetId = setId;
+      const setObj = getCurrentSet();
+      const summaryMissed = state.lastSummary && Array.isArray(state.lastSummary.results)
+        ? state.lastSummary.results.filter((r) => !r.correct)
+        : [];
+
+      const retryWords = buildFocusedRetryWords(setObj, summaryMissed);
+      if (retryWords.length === 0) {
+        showToast("현재 세트에 다시 풀 틀린 단어가 없습니다.", "info");
+        return;
+      }
+
+      const mode = state.mode === "spell" ? "spell" : "en2ko";
+      const spellCount = retryWords.length >= 4 ? 2 : retryWords.length >= 2 ? 1 : 0;
+      const questions = buildQuestionsFromWords(setObj, retryWords, mode, spellCount);
+
+      state.lastSummary = null;
+      state.round = {
+        setId: setObj.id,
+        setTitle: setObj.title,
+        setTheme: setObj.theme,
+        mode,
+        isRetryRound: true,
+        questions,
+        index: 0,
+        mistakes: 0,
+        results: []
+      };
+
+      showToast(`틀린 단어 ${retryWords.length}개 재도전을 시작합니다!`, "info");
+      render();
+      startQuestionTimer();
+      saveState();
+    }
+
+    function startQuestionTimer() {
+      clearTimer();
+      if (!state.round) return;
+      const q = state.round.questions[state.round.index];
+      if (!q || q.answered) return;
+
+      totalTime = getQuestionDuration(q.qMode, q.lv);
+      timeLeft = totalTime;
+      updateTimerBarOnly();
+
+      timerId = setInterval(() => {
+        if (!state.round) {
+          clearTimer();
+          return;
+        }
+        const curQ = state.round.questions[state.round.index];
+        if (!curQ || curQ.answered) {
+          clearTimer();
+          return;
+        }
+        timeLeft -= 0.1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          clearTimer();
+          submitAnswer("", true);
+        } else {
+          updateTimerBarOnly();
+        }
+      }, 100);
+    }
+
+    function updateTimerBarOnly() {
+      const bar = document.getElementById("timer-bar-fill");
+      const label = document.getElementById("timer-text-label");
+      if (bar && totalTime > 0) {
+        const pct = Math.max(0, Math.min(100, (timeLeft / totalTime) * 100));
+        bar.style.width = `${pct}%`;
+        bar.className = `h-full transition-all duration-100 rounded-full ${
+          pct > 45 ? "bg-emerald-500" : pct > 20 ? "bg-amber-500" : "bg-rose-500"
+        }`;
+      }
+      if (label) {
+        label.textContent = `${Math.ceil(timeLeft)}초`;
+      }
+    }
+
+    function submitAnswer(rawAnswer, isTimeout = false) {
+      if (!state.round) return;
+      const q = state.round.questions[state.round.index];
+      if (!q || q.answered) return;
+
+      clearTimer();
+      q.answered = true;
+
+      const setObj = state.sets.find((s) => s.id === state.round.setId);
+      const wordObj = setObj ? setObj.words.find((w) => w.id === q.wordId) : null;
+
+      let isCorrect = false;
+      if (!isTimeout) {
+        if (q.qMode === "spell") {
+          isCorrect = normalizeSpellingAnswer(rawAnswer) === normalizeSpellingAnswer(q.en);
+          q.userAnswer = normalizeEnglishText(rawAnswer) || "(입력 없음)";
+        } else if (q.qMode === "en2ko") {
+          isCorrect = rawAnswer === q.ko;
+          q.userAnswer = rawAnswer;
+        } else {
+          isCorrect = normalizeSpellingAnswer(rawAnswer) === normalizeSpellingAnswer(q.en);
+          q.userAnswer = rawAnswer;
+        }
+      } else {
+        q.userAnswer = "(시간 초과)";
+      }
+
+      q.correct = isCorrect;
+      let earned = 0;
+
+      if (isCorrect) {
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        const basePts = q.qMode === "spell" ? 25 : 15;
+        const lvBonus = q.lv === "상" ? 10 : q.lv === "중" ? 5 : 0;
+        const comboBonus = Math.min(state.combo * 2, 20);
+        earned = basePts + lvBonus + comboBonus;
+        state.score += earned;
+        q.reason = `정답! +${earned}점 (연속 ${state.combo}콤보)`;
+        if (wordObj) {
+          wordObj.correctCount += 1;
+          if (wordObj.correctCount >= 1) wordObj.mastered = true;
+        }
+      } else {
+        state.combo = 0;
+        state.round.mistakes += 1;
+        if (setObj) setObj.setMistakes += 1;
+        earned = 0;
+        q.reason = isTimeout
+          ? `시간 초과! 정답: ${q.qMode === "en2ko" ? q.ko : q.en}`
+          : `오답! 정답: ${q.qMode === "en2ko" ? q.ko : q.en}`;
+        if (wordObj) {
+          wordObj.wrongCount += 1;
+          wordObj.mastered = false;
+        }
+      }
+
+      if (setObj) setObj.setAnswered += 1;
+      q.pointsEarned = earned;
+      state.round.results.push({ ...q });
+
+      saveState();
+      render();
+    }
+
+    function nextQuestionOrFinish() {
+      if (!state.round) return;
+      if (state.round.index + 1 < state.round.questions.length) {
+        state.round.index += 1;
+        render();
+        startQuestionTimer();
+      } else {
+        finishRound();
+      }
+    }
+
+    function finishRound() {
+      clearTimer();
+      const r = state.round;
+      if (!r) return;
+      const setObj = state.sets.find((s) => s.id === r.setId) || getCurrentSet();
+      const correctCount = r.results.filter((x) => x.correct).length;
+      const roundPerfect = r.mistakes === 0 && r.results.length > 0;
+
+      let roundBonus = 0;
+      let earnedGoldenFruit = false;
+      let earnedCrownTrophy = false;
+
+      setObj.completedRounds += 1;
+      state.totalRoundsCompleted += 1;
+
+      if (roundPerfect) {
+        earnedGoldenFruit = true;
+        roundBonus += 50;
+        state.goldenFruits += 1;
+        setObj.perfectRounds += 1;
+        state.totalPerfectRounds += 1;
+      }
+
+      const allMasteredInSet = setObj.words.every((w) => w.mastered);
+      if (allMasteredInSet && setObj.setMistakes === 0 && !setObj.setCompletedOnce) {
+        earnedCrownTrophy = true;
+        roundBonus += 80;
+        state.crownTrophies += 1;
+        setObj.perfectSetCount += 1;
+        state.totalPerfectSets += 1;
+      }
+      if (allMasteredInSet) {
+        setObj.setCompletedOnce = true;
+      }
+
+      state.score += roundBonus;
+      const missedItems = r.results.filter((item) => !item.correct);
+
+      state.lastSummary = {
+        setId: setObj.id,
+        setTitle: setObj.title,
+        setTheme: setObj.theme,
+        isRetryRound: Boolean(r.isRetryRound),
+        correctCount,
+        totalCount: r.results.length,
+        mistakes: r.mistakes,
+        missedItems,
+        roundPerfect,
+        earnedGoldenFruit,
+        earnedCrownTrophy,
+        roundBonus,
+        results: r.results,
+        completedAt: new Date().toLocaleString("ko-KR")
+      };
+
+      state.showMissedReviewInSummary = missedItems.length > 0;
+      state.round = null;
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 4. Export, Reset, Word Editor & Shortcuts
+    // =========================================================================
+    function exportReport(format = "txt") {
+      const setObj = getCurrentSet();
+      const mastered = setObj.words.filter((w) => w.mastered).length;
+      const tier = getTier(state.score);
+      const lines = [
+        `[중3 영단어 과일 수확 챌린지 - 결과 리포트]`,
+        `작성일시: ${new Date().toLocaleString("ko-KR")}`,
+        `현재 티어: ${tier.icon} ${tier.name} | 누적 점수: ${state.score}점 | 최대 콤보: ${state.maxCombo}`,
+        `보상 현황: 🌟 황금 과일 ${state.goldenFruits}개 | 👑 왕관 트로피 ${state.crownTrophies}개`,
+        `현재 세트: ${setObj.title} (${setObj.theme}) - 마스터 ${mastered}/${setObj.words.length}단어`,
+        `----------------------------------------`
+      ];
+
+      if (state.lastSummary) {
+        const s = state.lastSummary;
+        lines.push(`최근 라운드: ${s.setTitle} | 정답 ${s.correctCount}/${s.totalCount} | 오답 ${s.mistakes}회 | 라운드 보너스 +${s.roundBonus}점`);
+        s.results.forEach((item, i) => {
+          lines.push(`${i + 1}. [${item.lv}] ${item.en} (${item.ko}) -> ${item.correct ? "정답" : "오답"} (${item.userAnswer})`);
+        });
+      }
+
+      const content = lines.join("\n");
+      if (format === "copy") {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(content).then(
+            () => showToast("결과 리포트가 클립보드에 복사되었습니다.", "success"),
+            () => showToast("복사 권한을 확인해 주세요.", "warn")
+          );
+        } else {
+          showToast("결과 리포트가 준비되었습니다.", "info");
+        }
+        return;
+      }
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `중3_영단어_결과_${setObj.title.replace(/\s+/g, "_")}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("결과 파일(.txt)을 다운로드했습니다.", "success");
+    }
+
+    function resetCurrentSet() {
+      const setObj = getCurrentSet();
+      setObj.words.forEach((w) => {
+        w.mastered = false;
+        w.wrongCount = 0;
+        w.correctCount = 0;
+      });
+      setObj.completedRounds = 0;
+      setObj.perfectRounds = 0;
+      setObj.perfectSetCount = 0;
+      setObj.setMistakes = 0;
+      setObj.setAnswered = 0;
+      setObj.setCompletedOnce = false;
+      state.lastSummary = null;
+      state.round = null;
+      clearTimer();
+      saveState();
+      showToast(`${setObj.title} 기록이 초기화되었습니다.`, "info");
+      render();
+    }
+
+    function addWordToCurrentSet(e) {
+      e.preventDefault();
+      const en = normalizeEnglishText(state.newWord.en);
+      const ko = String(state.newWord.ko || "").trim();
+      const lv = state.newWord.lv;
+      const ex = normalizeEnglishText(state.newWord.ex) || `This is an example with ${en}.`;
+      if (!en || !ko) {
+        showToast("영어 단어와 한글 뜻을 모두 입력해 주세요.", "warn");
+        return;
+      }
+      const setObj = getCurrentSet();
+      setObj.words.unshift({
+        id: `s${setObj.id}-custom-${Date.now()}`,
+        en,
+        ko,
+        lv,
+        ex,
+        fruit: FRUIT_ICONS[setObj.words.length % FRUIT_ICONS.length],
+        mastered: false,
+        wrongCount: 0,
+        correctCount: 0
+      });
+      state.newWord = { en: "", ko: "", lv: "중", ex: "" };
+      saveState();
+      showToast(`${setObj.title}에 '${en}' 단어가 추가되었습니다.`, "success");
+      render();
+    }
+
+    function saveEditedWord(wordId) {
+      const setObj = getCurrentSet();
+      const w = setObj.words.find((item) => item.id === wordId);
+      if (!w) return;
+      const enInput = document.getElementById(`edit-en-${wordId}`);
+      const koInput = document.getElementById(`edit-ko-${wordId}`);
+      const lvInput = document.getElementById(`edit-lv-${wordId}`);
+      if (!enInput || !koInput || !lvInput) return;
+      const newEn = normalizeEnglishText(enInput.value);
+      const newKo = koInput.value.trim();
+      if (!newEn || !newKo) {
+        showToast("단어와 뜻을 비워둘 수 없습니다.", "warn");
+        return;
+      }
+      w.en = newEn;
+      w.ko = newKo;
+      w.lv = lvInput.value;
+      state.editingWordId = null;
+      saveState();
+      showToast(`'${newEn}' 단어가 수정되었습니다.`, "success");
+      render();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (state.showGoalModal) {
+        if (e.key === "Escape" || e.key === "Enter") {
+          e.preventDefault();
+          closeGoalModal(true);
+        }
+        return;
+      }
+
+      const activeEl = document.activeElement;
+      const tag = activeEl ? activeEl.tagName : "";
+      const isInputFocused = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+      if (state.round) {
+        const q = state.round.questions[state.round.index];
+        if (!q) return;
+
+        if (!q.answered && q.qMode !== "spell" && !isInputFocused) {
+          const num = parseInt(e.key, 10);
+          if (num >= 1 && num <= q.choices.length) {
+            e.preventDefault();
+            submitAnswer(q.choices[num - 1], false);
+            return;
+          }
+        }
+
+        if (q.answered && (e.key === "Enter" || e.key === " ")) {
+          if (!isInputFocused) {
+            e.preventDefault();
+            nextQuestionOrFinish();
+          }
+        }
+      }
+    });
+
+    // =========================================================================
+    // 5. UI Renderers
+    // =========================================================================
+    function renderGoalModal() {
+      if (!state.showGoalModal) return "";
+      const achievements = getAchievements();
+      const doneCount = achievements.filter((a) => a.done).length;
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+          <div class="anim-pop bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-white flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider bg-white/20 inline-block px-2.5 py-0.5 rounded-full mb-1">
+                  ${state.isFirstVisitGoal ? "첫 방문 미션 가이드" : "목표 & 도전과제 보드"}
+                </div>
+                <h2 class="text-lg sm:text-xl font-black">중3 영단어 과일 수확 챌린지 목표</h2>
+              </div>
+              <button onclick="closeGoalModal(true)" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-bold text-lg flex items-center justify-center transition cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scroll space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                  <div class="text-xs font-extrabold text-amber-800">1. 10문제 라운드 완주</div>
+                  <p class="text-xs text-amber-900/80 mt-1 leading-relaxed">10문제 중 2문제는 철자 입력(40초)으로 출제되며, 틀린 단어만 골라 다시 풀 수 있어요.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-xs font-extrabold text-emerald-800">2. 0-Mistake 특별 보상</div>
+                  <p class="text-xs text-emerald-900/80 mt-1 leading-relaxed">무오답 라운드는 <strong>🌟 황금 과일(+50점)</strong>, 무오답 세트 완주는 <strong>👑 왕관 트로피(+80점)</strong>!</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                  <div class="text-xs font-extrabold text-sky-800">3. 20세트(1,200단어) 점검</div>
+                  <p class="text-xs text-sky-900/80 mt-1 leading-relaxed">선다형은 <strong>하 8초 / 중 10초 / 상 12초</strong>, 철자 입력은 <strong>40초</strong>로 진행됩니다.</p>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-sm font-extrabold text-slate-800">도전과제 체크리스트 (${doneCount}/${achievements.length} 달성)</h3>
+                  <span class="text-[11px] text-slate-500">단축키: 1~4 선택 · Enter/Space 다음</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${achievements.map((a) => `
+                    <div class="p-3 rounded-2xl border flex items-start justify-between gap-2 ${a.done ? "bg-emerald-50/70 border-emerald-200" : "bg-slate-50 border-slate-200"}">
+                      <div>
+                        <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                          <span>${a.done ? "✅" : "⬜"}</span>
+                          <span>${a.title}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-0.5">${a.desc}</p>
+                        <div class="text-[11px] font-semibold text-amber-700 mt-1">${a.reward}</div>
+                      </div>
+                      <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${a.done ? "bg-emerald-600 text-white" : "bg-white text-slate-600 border border-slate-200"}">${a.progress}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+              <span class="text-xs text-slate-500">언제든 상단 <strong>도전과제</strong> 버튼으로 다시 열 수 있어요.</span>
+              <button onclick="closeGoalModal(true)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                ${state.isFirstVisitGoal ? "미션 확인하고 시작하기" : "닫기"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopBar() {
+      const curSet = getCurrentSet();
+      const tier = getTier(state.score);
+      const achievements = getAchievements();
+      const doneAch = achievements.filter((a) => a.done).length;
+
+      return `
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+          <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl shrink-0">🍎</span>
+              <div class="truncate">
+                <span class="font-black text-sm sm:text-base text-slate-900 tracking-tight">중3 영단어 과일 수확 챌린지</span>
+                <span class="hidden md:inline-block ml-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  ${curSet.title} · ${curSet.theme}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <button onclick="openGoalModal(false)" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold transition flex items-center gap-1 cursor-pointer" title="목표 및 도전과제 보기">
+                <span>🎯</span>
+                <span class="hidden sm:inline">도전과제</span>
+                <span class="bg-amber-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">${doneAch}/${achievements.length}</span>
+              </button>
+
+              <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50/80 border border-amber-200 text-xs font-bold text-slate-800">
+                <span>🌟${state.goldenFruits}</span>
+                <span class="text-slate-300">|</span>
+                <span>👑${state.crownTrophies}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-extrabold ${tier.badgeClass}">
+                <span>${tier.icon}</span>
+                <span>${tier.name}</span>
+              </div>
+
+              <div class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-black tabular-nums">
+                ${state.score.toLocaleString()}점
+              </div>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderLeftSetPanel() {
+      const curSet = getCurrentSet();
+      const completedSets = getCompletedSetsCount();
+      const totalMastered = getTotalMasteredCount();
+
+      return `
+        <aside class="w-full lg:w-72 shrink-0 bg-white rounded-2xl border border-slate-200 shadow-xs p-3 flex flex-col lg:max-h-[calc(100vh-5rem)] lg:sticky lg:top-17">
+          <div class="flex items-center justify-between px-1 pb-2 border-b border-slate-100">
+            <div>
+              <div class="text-xs font-black text-slate-900">단어 세트 (20세트 · 1,200단어)</div>
+              <div class="text-[11px] text-slate-500">완주 ${completedSets}/20세트 · 마스터 ${totalMastered}/1,200</div>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${curSet.title}</span>
+          </div>
+
+          <div class="mt-2 grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-2 gap-1.5 overflow-y-auto custom-scroll pr-0.5 max-h-44 lg:max-h-[calc(100vh-12rem)]">
+            ${state.sets.map((s) => {
+              const mCount = s.words.filter((w) => w.mastered).length;
+              const isSelected = s.id === state.currentSetId;
+              const isDone = mCount === s.words.length;
+              return `
+                <button
+                  onclick="selectSet(${s.id})"
+                  class="text-left p-2 rounded-xl border transition cursor-pointer ${
+                    isSelected
+                      ? "bg-slate-900 text-white border-slate-900 shadow-xs"
+                      : isDone
+                      ? "bg-emerald-50/80 hover:bg-emerald-100/80 text-slate-900 border-emerald-200"
+                      : "bg-slate-50/70 hover:bg-slate-100 text-slate-800 border-slate-200/80"
+                  }"
+                >
+                  <div class="flex items-center justify-between text-xs font-extrabold">
+                    <span>#${s.id}</span>
+                    <span>${s.perfectSetCount > 0 ? "👑" : s.perfectRounds > 0 ? "🌟" : isDone ? "✅" : ""}</span>
+                  </div>
+                  <div class="text-[11px] truncate mt-0.5 ${isSelected ? "text-slate-300" : "text-slate-500"}">${s.theme}</div>
+                  <div class="mt-1.5 h-1.5 w-full rounded-full overflow-hidden ${isSelected ? "bg-slate-700" : "bg-slate-200"}">
+                    <div class="h-full ${isSelected ? "bg-amber-400" : "bg-emerald-500"}" style="width:${Math.round((mCount / s.words.length) * 100)}%"></div>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderLobby() {
+      const curSet = getCurrentSet();
+      const mastered = curSet.words.filter((w) => w.mastered).length;
+      const missedWords = getMissedWordsInSet(curSet);
+      const lvCounts = {
+        하: curSet.words.filter((w) => w.lv === "하").length,
+        중: curSet.words.filter((w) => w.lv === "중").length,
+        상: curSet.words.filter((w) => w.lv === "상").length
+      };
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4 anim-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${curSet.title}</span>
+                <span class="text-xs font-semibold text-slate-500">${curSet.theme}</span>
+                <span class="text-xs font-bold text-slate-600">· 마스터 ${mastered}/${curSet.words.length}</span>
+                ${
+                  missedWords.length > 0
+                    ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">틀린 단어 ${missedWords.length}개</span>`
+                    : ""
+                }
+              </div>
+              <h1 class="text-lg sm:text-xl font-black text-slate-900 mt-1">10문제 1라운드 수확 도전</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${
+                missedWords.length > 0
+                  ? `
+                    <button
+                      onclick="startWrongWordsRetry(${curSet.id})"
+                      class="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-black text-xs sm:text-sm transition cursor-pointer"
+                    >
+                      🔁 틀린 단어 ${missedWords.length}개만 다시 풀기
+                    </button>
+                  `
+                  : ""
+              }
+              <button
+                onclick="startRound(${curSet.id})"
+                class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-sm transition cursor-pointer"
+              >
+                🚀 10문제 라운드 시작
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-extrabold text-slate-700 mb-2">문제 유형 선택 (10문제 중 2문제 철자 40초)</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[
+                  { id: "en2ko", label: "영 → 한 선다", sub: "선다8~12·철자40초" },
+                  { id: "ko2en", label: "한 → 영 선다", sub: "선다8~12·철자40초" },
+                  { id: "spell", label: "철자 입력", sub: "문항당 40초" }
+                ].map((m) => `
+                  <button
+                    onclick="setMode('${m.id}')"
+                    class="p-2 rounded-xl border text-left transition cursor-pointer ${
+                      state.mode === m.id
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white hover:bg-slate-100 text-slate-800 border-slate-200"
+                    }"
+                  >
+                    <div class="text-xs font-extrabold">${m.label}</div>
+                    <div class="text-[10px] mt-0.5 ${state.mode === m.id ? "text-slate-300" : "text-slate-500"}">${m.sub}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-extrabold text-slate-700 mb-2">난이도 필터 (세트 내 각 ${lvCounts["하"]}단어)</div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${[
+                  { id: "ALL", label: "전체" },
+                  { id: "하", label: "하 (8초)" },
+                  { id: "중", label: "중 (10초)" },
+                  { id: "상", label: "상 (12초)" }
+                ].map((f) => `
+                  <button
+                    onclick="setDiffFilter('${f.id}')"
+                    class="py-2 px-2 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
+                      state.difficultyFilter === f.id
+                        ? "bg-amber-500 text-white border-amber-500"
+                        : "bg-white hover:bg-slate-100 text-slate-800 border-slate-200"
+                    }"
+                  >
+                    ${f.label}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-bold text-amber-950 flex-wrap">
+              <span>🏆 0-Mistake 보상:</span>
+              <span>라운드 0오답 → 🌟 황금 과일(+50점)</span>
+              <span class="hidden sm:inline text-amber-400">|</span>
+              <span>세트 0오답 완주 → 👑 왕관 트로피(+80점)</span>
+            </div>
+            <button onclick="openGoalModal(false)" class="underline font-extrabold text-amber-900 hover:text-amber-700 cursor-pointer">도전과제 보기</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveRound() {
+      const r = state.round;
+      const q = r.questions[r.index];
+      const pct = Math.max(0, Math.min(100, (timeLeft / totalTime) * 100));
+      const lvBadge =
+        q.lv === "상"
+          ? "bg-rose-100 text-rose-800 border-rose-200"
+          : q.lv === "중"
+          ? "bg-amber-100 text-amber-800 border-amber-200"
+          : "bg-emerald-100 text-emerald-800 border-emerald-200";
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3.5 anim-pop">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-slate-900">${r.setTitle}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">문제 ${r.index + 1} / ${r.questions.length}</span>
+              ${
+                r.isRetryRound
+                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold">틀린 단어 재도전 (${r.questions.length}문제)</span>`
+                  : ""
+              }
+              <span class="px-2 py-0.5 rounded-full border font-extrabold ${lvBadge}">난이도 ${q.lv}</span>
+              ${
+                q.qMode === "spell"
+                  ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-extrabold">⌨️ 철자 입력 (40초)</span>`
+                  : ""
+              }
+              <span class="px-2 py-0.5 rounded-full font-bold ${r.mistakes === 0 ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-600"}">
+                ${r.mistakes === 0 ? "🌟 0-Mistake 유지 중" : `오답 ${r.mistakes}회`}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="timer-text-label" class="font-black text-slate-800 tabular-nums">${Math.ceil(timeLeft)}초</span>
+              <button onclick="quitRoundToLobby()" class="text-slate-500 hover:text-slate-800 font-semibold cursor-pointer">중단</button>
+            </div>
+          </div>
+
+          <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="timer-bar-fill" class="h-full rounded-full transition-all duration-100 ${pct > 45 ? "bg-emerald-500" : pct > 20 ? "bg-amber-500" : "bg-rose-500"}" style="width:${pct}%"></div>
+          </div>
+
+          <div class="py-3 px-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">
+              ${
+                q.qMode === "spell"
+                  ? "한글 뜻을 보고 영어 철자를 입력하세요 (제한시간 40초)"
+                  : q.qMode === "en2ko"
+                  ? "영어 단어의 알맞은 뜻을 고르세요 (1~4)"
+                  : "한글 뜻에 알맞은 영어 단어를 고르세요 (1~4)"
+              }
+            </div>
+            <div class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              ${q.fruit} ${q.qMode === "en2ko" ? q.en : q.ko}
+            </div>
+            <p class="text-xs text-slate-500 mt-1.5 italic">"${q.ex}"</p>
+          </div>
+
+          ${
+            q.qMode === "spell"
+              ? `
+                <form onsubmit="handleSpellSubmit(event)" class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="spell-input"
+                    type="text"
+                    ${q.answered ? "disabled" : ""}
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="영어 단어를 입력하세요..."
+                    class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-bold"
+                  />
+                  ${
+                    !q.answered
+                      ? `<button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer">정답 확인</button>`
+                      : ""
+                  }
+                </form>
+              `
+              : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${q.choices.map((choice, idx) => {
+                    const correctVal = q.qMode === "en2ko" ? q.ko : q.en;
+                    let btnStyle = "bg-white hover:bg-slate-50 border-slate-200 text-slate-800";
+                    if (q.answered) {
+                      if (choice === correctVal) {
+                        btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500";
+                      } else if (choice === q.userAnswer && !q.correct) {
+                        btnStyle = "bg-rose-50 border-rose-400 text-rose-900 anim-shake";
+                      } else {
+                        btnStyle = "bg-slate-50 border-slate-200 text-slate-400";
+                      }
+                    }
+                    return `
+                      <button
+                        ${q.answered ? "disabled" : ""}
+                        onclick="submitAnswer(${JSON.stringify(choice).replace(/"/g, "&quot;")}, false)"
+                        class="p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${btnStyle} ${q.answered ? "cursor-default" : "cursor-pointer"}"
+                      >
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="text-sm font-bold leading-snug">${choice}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              `
+          }
+
+          ${
+            q.answered
+              ? `
+                <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-slate-100 anim-pop">
+                  <div class="text-xs sm:text-sm font-extrabold ${q.correct ? "text-emerald-700" : "text-rose-700"}">
+                    ${q.reason} <span class="text-slate-500 font-semibold ml-1">(${q.en}: ${q.ko})</span>
+                  </div>
+                  <button
+                    onclick="nextQuestionOrFinish()"
+                    class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black transition cursor-pointer shrink-0"
+                  >
+                    ${r.index + 1 < r.questions.length ? "다음 문제 (Enter) →" : "수확 정산 보기 →"}
+                  </button>
+                </div>
+              `
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function renderRoundSummary() {
+      const s = state.lastSummary;
+      if (!s) return "";
+      const missedCount = Array.isArray(s.missedItems) ? s.missedItems.length : 0;
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4 anim-pop">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-extrabold text-emerald-700">
+                  ${s.isRetryRound ? "틀린 단어 재도전 완료" : "라운드 완료"} · 수확 정산 & 단어 성적표
+                </span>
+                ${
+                  missedCount > 0
+                    ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">틀린 단어 ${missedCount}개</span>`
+                    : `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">0-Mistake 달성</span>`
+                }
+              </div>
+              <h2 class="text-xl font-black text-slate-900 mt-0.5">${s.setTitle} (${s.setTheme}) — ${s.correctCount}/${s.totalCount} 정답</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${
+                missedCount > 0
+                  ? `
+                    <button
+                      onclick="toggleMissedReviewInSummary()"
+                      class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold cursor-pointer"
+                    >
+                      ${state.showMissedReviewInSummary ? "틀린 단어 복습 접기" : `틀린 단어 ${missedCount}개 다시 보기`}
+                    </button>
+                    <button
+                      onclick="startWrongWordsRetry(${s.setId})"
+                      class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer"
+                    >
+                      🔁 틀린 단어 ${missedCount}개만 다시 풀기
+                    </button>
+                  `
+                  : ""
+              }
+              <button onclick="startRound(${s.setId})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                한 판 더 하기
+              </button>
+              <button onclick="backToLobby()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer">
+                세트 홈
+              </button>
+            </div>
+          </div>
+
+          ${
+            s.earnedGoldenFruit || s.earnedCrownTrophy
+              ? `
+                <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-300 anim-gold flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">${s.earnedCrownTrophy ? "👑" : "🌟"}</span>
+                    <div>
+                      <div class="text-sm font-black text-amber-950">
+                        ${s.earnedCrownTrophy ? "왕관 트로피 & 황금 과일 퍼펙트 달성!" : "황금 과일 수확 성공! (0-Mistake 라운드)"}
+                      </div>
+                      <div class="text-xs text-amber-800">보너스 점수 +${s.roundBonus}점이 누적 점수에 반영되었습니다.</div>
+                    </div>
+                  </div>
+                </div>
+              `
+              : ""
+          }
+
+          ${
+            missedCount > 0 && state.showMissedReviewInSummary
+              ? `
+                <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs sm:text-sm font-black text-rose-950">
+                      📌 틀린 단어 다시 살펴보기 (${missedCount}개)
+                    </div>
+                    <span class="text-[11px] font-bold text-rose-700">내 답안과 정답·예문을 꼭 확인하세요</span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    ${s.missedItems.map((m) => `
+                      <div class="p-3 rounded-xl bg-white border border-rose-200/90 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span>${m.fruit}</span>
+                            <span class="text-sm font-black text-slate-900 truncate">${m.en}</span>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-600">${m.lv}</span>
+                          </div>
+                          <span class="text-xs font-extrabold text-emerald-700 shrink-0">${m.ko}</span>
+                        </div>
+                        <div class="text-xs flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                          <span class="text-rose-700 font-bold">내 답: ${m.userAnswer}</span>
+                          <span class="text-slate-700 font-bold">정답: ${m.qMode === "en2ko" ? m.ko : m.en}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 italic">"${m.ex}"</p>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `
+              : ""
+          }
+
+          <div class="max-h-60 overflow-y-auto custom-scroll border border-slate-200/80 rounded-xl divide-y divide-slate-100">
+            ${s.results.map((item, idx) => `
+              <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-bold text-slate-400 w-5">${idx + 1}.</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-600">${item.lv}</span>
+                  <span class="font-extrabold text-slate-900 truncate">${item.en}</span>
+                  <span class="text-slate-500 truncate">- ${item.ko}</span>
+                </div>
+                <span class="font-extrabold shrink-0 ${item.correct ? "text-emerald-600" : "text-rose-600"}">
+                  ${item.correct ? `정답 (+${item.pointsEarned})` : `오답 (${item.userAnswer})`}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBottomManagementPanel() {
+      const curSet = getCurrentSet();
+      const filteredWords = curSet.words.filter((w) => {
+        const matchesLv = state.editorLevel === "ALL" || w.lv === state.editorLevel;
+        const q = state.editorSearch.trim().toLowerCase();
+        const matchesQ = !q || w.en.toLowerCase().includes(q) || w.ko.toLowerCase().includes(q);
+        return matchesLv && matchesQ;
+      });
+
+      return `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-1.5">
+              ${[
+                { id: "manage", label: "세트 관리 & 초기화" },
+                { id: "editor", label: `단어 추가/수정 (${curSet.words.length})` },
+                { id: "export", label: "결과 내보내기" }
+              ].map((t) => `
+                <button
+                  onclick="setPanelTab('${t.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                    state.activePanelTab === t.id
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  }"
+                >
+                  ${t.label}
+                </button>
+              `).join("")}
+            </div>
+            <span class="text-[11px] text-slate-500">브라우저(localStorage) 자동 저장</span>
+          </div>
+
+          ${
+            state.activePanelTab === "manage"
+              ? `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                  <div class="text-xs space-y-1">
+                    <div class="font-extrabold text-slate-900">${curSet.title} · ${curSet.theme}</div>
+                    <div class="text-slate-600">
+                      완료 라운드: <strong>${curSet.completedRounds}회</strong> ·
+                      황금 과일 라운드: <strong>${curSet.perfectRounds}회</strong> ·
+                      왕관 트로피: <strong>${curSet.perfectSetCount}회</strong>
+                    </div>
+                  </div>
+                  <button
+                    onclick="resetCurrentSet()"
+                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold transition cursor-pointer shrink-0"
+                  >
+                    현재 세트 기록 초기화
+                  </button>
+                </div>
+              `
+              : ""
+          }
+
+          ${
+            state.activePanelTab === "editor"
+              ? `
+                <div class="space-y-3">
+                  <form onsubmit="addWordToCurrentSet(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+                    <input
+                      type="text"
+                      value="${state.newWord.en.replace(/"/g, "&quot;")}"
+                      oninput="state.newWord.en = this.value"
+                      placeholder="영어 단어 (예: achieve)"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                    />
+                    <input
+                      type="text"
+                      value="${state.newWord.ko.replace(/"/g, "&quot;")}"
+                      oninput="state.newWord.ko = this.value"
+                      placeholder="한글 뜻 (예: 달성하다)"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                    />
+                    <select
+                      onchange="state.newWord.lv = this.value"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                    >
+                      <option value="하" ${state.newWord.lv === "하" ? "selected" : ""}>난이도 하 (8초)</option>
+                      <option value="중" ${state.newWord.lv === "중" ? "selected" : ""}>난이도 중 (10초)</option>
+                      <option value="상" ${state.newWord.lv === "상" ? "selected" : ""}>난이도 상 (12초)</option>
+                    </select>
+                    <input
+                      type="text"
+                      value="${state.newWord.ex.replace(/"/g, "&quot;")}"
+                      oninput="state.newWord.ex = this.value"
+                      placeholder="예문 (선택)"
+                      class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                    />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
+                      + 단어 추가
+                    </button>
+                  </form>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      value="${state.editorSearch.replace(/"/g, "&quot;")}"
+                      oninput="state.editorSearch = this.value; render();"
+                      placeholder="단어 또는 뜻 검색..."
+                      class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-56"
+                    />
+                    <div class="flex items-center gap-1">
+                      ${["ALL", "하", "중", "상"].map((lv) => `
+                        <button
+                          onclick="state.editorLevel = '${lv}'; render();"
+                          class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${state.editorLevel === lv ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}"
+                        >
+                          ${lv === "ALL" ? "전체" : lv}
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+
+                  <div class="max-h-52 overflow-y-auto custom-scroll border border-slate-200/80 rounded-xl divide-y divide-slate-100">
+                    ${filteredWords.slice(0, 30).map((w) => {
+                      const isEditing = state.editingWordId === w.id;
+                      if (isEditing) {
+                        return `
+                          <div class="p-2 flex flex-wrap items-center gap-2 bg-amber-50/60 text-xs">
+                            <input id="edit-en-${w.id}" value="${w.en.replace(/"/g, "&quot;")}" class="px-2 py-1 rounded border border-slate-300 font-bold w-32" />
+                            <input id="edit-ko-${w.id}" value="${w.ko.replace(/"/g, "&quot;")}" class="px-2 py-1 rounded border border-slate-300 flex-1 min-w-32" />
+                            <select id="edit-lv-${w.id}" class="px-2 py-1 rounded border border-slate-300 font-bold">
+                              <option value="하" ${w.lv === "하" ? "selected" : ""}>하</option>
+                              <option value="중" ${w.lv === "중" ? "selected" : ""}>중</option>
+                              <option value="상" ${w.lv === "상" ? "selected" : ""}>상</option>
+                            </select>
+                            <button onclick="saveEditedWord('${w.id}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">저장</button>
+                            <button onclick="state.editingWordId = null; render();" class="px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-bold cursor-pointer">취소</button>
+                          </div>
+                        `;
+                      }
+                      return `
+                        <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-600">${w.lv}</span>
+                            <span class="font-extrabold text-slate-900">${w.en}</span>
+                            <span class="text-slate-600 truncate">${w.ko}</span>
+                            ${w.mastered ? `<span class="text-emerald-600 font-bold">✓</span>` : ""}
+                            ${w.wrongCount > 0 ? `<span class="text-rose-600 font-bold">오답 ${w.wrongCount}</span>` : ""}
+                          </div>
+                          <button onclick="state.editingWordId = '${w.id}'; render();" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold shrink-0 cursor-pointer">
+                            수정
+                          </button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `
+              : ""
+          }
+
+          ${
+            state.activePanelTab === "export"
+              ? `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                  <div class="text-xs text-slate-600">
+                    현재 점수, 티어, 황금 과일/왕관 트로피, 최근 라운드 정산 내역을 복사하거나 파일(.txt)로 내려받을 수 있습니다.
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="exportReport('copy')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+                      결과 복사
+                    </button>
+                    <button onclick="exportReport('txt')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
+                      .TXT 다운로드
+                    </button>
+                  </div>
+                </div>
+              `
+              : ""
+          }
+        </section>
+      `;
+    }
+
+    function render() {
+      const toastHtml = state.toast
+        ? `
+          <div class="fixed bottom-4 right-4 z-50 anim-pop px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold text-white ${
+            state.toast.tone === "success" ? "bg-emerald-600" : state.toast.tone === "warn" ? "bg-amber-600" : "bg-slate-900"
+          }">
+            ${state.toast.msg}
+          </div>
+        `
+        : "";
+
+      document.getElementById("app").innerHTML = `
+        ${renderTopBar()}
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex flex-col lg:flex-row gap-4 items-start">
+          ${renderLeftSetPanel()}
+          <div class="flex-1 w-full space-y-4 min-w-0">
+            ${state.round ? renderActiveRound() : state.lastSummary ? renderRoundSummary() : renderLobby()}
+            ${renderBottomManagementPanel()}
+          </div>
+        </main>
+        ${renderGoalModal()}
+        ${toastHtml}
+      `;
+
+      if (state.round) {
+        const q = state.round.questions[state.round.index];
+        if (q && q.qMode === "spell" && !q.answered) {
+          const inp = document.getElementById("spell-input");
+          if (inp) inp.focus();
+        }
+        updateTimerBarOnly();
+      }
+    }
+
+    // =========================================================================
+    // 6. Global Event Bindings & Immediate Playable Entry
+    // =========================================================================
+    window.selectSet = (id) => {
+      clearTimer();
+      state.round = null;
+      state.lastSummary = null;
+      state.currentSetId = id;
+      saveState();
+      render();
+    };
+    window.setMode = (m) => {
+      state.mode = m;
+      saveState();
+      render();
+    };
+    window.setDiffFilter = (f) => {
+      state.difficultyFilter = f;
+      saveState();
+      render();
+    };
+    window.startRound = startRound;
+    window.startWrongWordsRetry = startWrongWordsRetry;
+    window.toggleMissedReviewInSummary = () => {
+      state.showMissedReviewInSummary = !state.showMissedReviewInSummary;
+      render();
+    };
+    window.submitAnswer = submitAnswer;
+    window.handleSpellSubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("spell-input");
+      submitAnswer(inp ? inp.value : "", false);
+    };
+    window.nextQuestionOrFinish = nextQuestionOrFinish;
+    window.quitRoundToLobby = () => {
+      clearTimer();
+      state.round = null;
+      render();
+    };
+    window.backToLobby = () => {
+      state.lastSummary = null;
+      render();
+    };
+    window.setPanelTab = (tab) => {
+      state.activePanelTab = tab;
+      render();
+    };
+    window.resetCurrentSet = resetCurrentSet;
+    window.addWordToCurrentSet = addWordToCurrentSet;
+    window.saveEditedWord = saveEditedWord;
+    window.exportReport = exportReport;
+    window.openGoalModal = openGoalModal;
+    window.closeGoalModal = closeGoalModal;
+
+    render();
+  </script>
+</body>
+</html>
