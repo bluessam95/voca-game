@@ -63,8 +63,6 @@
     const LVN = { "하": "중상", "중": "상", "상": "고1" };
     const MC_TIME_BY_LEVEL = { "하": 8, "중": 10, "상": 12 };
     const SPELL_TIME_SECONDS = 40;
-    // 철자 오답 후 정답을 보여주고 자동으로 다음 문제로 넘어가기까지의 시간(ms). 0이면 즉시 넘어갑니다.
-    const SPELL_WRONG_DELAY_MS = 1500;
     const MAX_PER_SET_REPETITION = 3;
     const STORAGE_KEY = "m3_voca_fruit_harvest_v2";
     const INTRO_SEEN_KEY = "m3_voca_intro_seen_preview_v1";
@@ -75,6 +73,36 @@
 
     function normalizeSpellingAnswer(val) {
       return normalizeEnglishText(val).toLowerCase();
+    }
+
+    // ---- 선지 중복 방지: 뜻(쉼표로 구분된 각 의미)을 어간 단위로 비교 ----
+    // 예) "분석" vs "분석하다", "경험" vs "경험하다", "주장, 논쟁" vs "논쟁" 은 같은 뜻으로 본다.
+    function koStem(t) {
+      let x = String(t || "").replace(/[~\s]/g, "");
+      const suffixes = ["시키다", "하다", "되다", "적인", "스러운", "적", "하는", "한", "의", "인"];
+      for (const suf of suffixes) {
+        if (x.length > suf.length + 1 && x.endsWith(suf)) { x = x.slice(0, -suf.length); break; }
+      }
+      return x;
+    }
+    function koMeaningStems(ko) {
+      return String(ko || "").split(",").map((t) => koStem(t.trim())).filter(Boolean);
+    }
+    function koOverlap(a, b) {
+      const sa = koMeaningStems(a);
+      const sb = new Set(koMeaningStems(b));
+      return sa.some((x) => sb.has(x));
+    }
+    // 정답 뜻과 겹치지 않고, 서로 간에도 겹치지 않는 오답 n개를 고른다.
+    function pickDistinctDistractors(candidates, correctKo, n = 3) {
+      const chosen = [];
+      for (const c of candidates) {
+        if (koOverlap(c.ko, correctKo)) continue;
+        if (chosen.some((p) => koOverlap(p.ko, c.ko))) continue;
+        chosen.push(c);
+        if (chosen.length >= n) break;
+      }
+      return chosen;
     }
 
     function buildInitialSets() {
@@ -319,10 +347,12 @@
         const qMode = spellIndices.has(idx) ? "spell" : baseMode;
         let choices = [];
         if (qMode === "en2ko") {
-          const distractors = allKoPool.filter((k) => fk(k) !== fk(w.ko)).sort(() => Math.random() - 0.5).slice(0, 3);
+          const shuffledKo = [...allKoPool].sort(() => Math.random() - 0.5).map((ko) => ({ ko }));
+          const distractors = pickDistinctDistractors(shuffledKo, w.ko, 3).map((p) => p.ko);
           choices = [w.ko, ...distractors].sort(() => Math.random() - 0.5);
         } else if (qMode === "ko2en") {
-          const distractors = allEnPool.filter((p) => p.en !== w.en && fk(p.ko) !== fk(w.ko)).map((p) => p.en).sort(() => Math.random() - 0.5).slice(0, 3);
+          const shuffledEn = allEnPool.filter((p) => p.en !== w.en).sort(() => Math.random() - 0.5);
+          const distractors = pickDistinctDistractors(shuffledEn, w.ko, 3).map((p) => p.en);
           choices = [w.en, ...distractors].sort(() => Math.random() - 0.5);
         }
         return {
@@ -572,17 +602,10 @@
 
       if (setObj) setObj.setAnswered += 1;
       q.pointsEarned = earned;
-      const autoNext = !isCorrect && q.qMode === "spell";
-      if (autoNext) q.reason += " · 잠시 후 다음 문제로 넘어갑니다";
       state.round.results.push({ ...q });
 
       saveState();
       render();
-      if (autoNext) {
-        setTimeout(() => {
-          if (state.round && state.round.questions[state.round.index] === q) nextQuestionOrFinish();
-        }, SPELL_WRONG_DELAY_MS);
-      }
     }
 
     function nextQuestionOrFinish() {
